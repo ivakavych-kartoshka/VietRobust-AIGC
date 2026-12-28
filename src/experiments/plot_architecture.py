@@ -229,7 +229,7 @@ def main() -> None:
     # Col 1: M1 Canonicalizer
     draw_node(
         ax, 3.14, 2.02, 2.00, 1.18,
-        "M1\nCanonicalizer", "NFC & whitespace",
+        "M1\nCanonicalizer", "Optional NFC & space",
         style="double_green", title_y_ratio=0.60, sub_y_ratio=0.19,
     )
 
@@ -257,8 +257,8 @@ def main() -> None:
     # Col 4 Top: 1% FPR Gate
     draw_node(
         ax, 10.92, 3.22, 1.88, 1.12,
-        "1% FPR Gate", r"Frozen $\tau_{\mathrm{clean}}$ & M2",
-        style="blue", title_y_ratio=0.60, sub_y_ratio=0.22,
+        "1% FPR\nCalibration", r"Frozen $\tau_{\mathrm{clean}}$ & M2",
+        style="blue", title_y_ratio=0.60, sub_y_ratio=0.19,
     )
 
     # Col 4 Bottom: Robustness Audit
@@ -293,23 +293,21 @@ def main() -> None:
     draw_single_arrow(ax, [(7.92, 2.61), (7.92, 3.75), (8.25, 3.75)], BLUE_BD)
     draw_single_arrow(ax, [(7.92, 2.61), (7.92, 2.11), (8.25, 2.11)], BLUE_BD)
 
-    # PhoBERT-v2 -> SentencePiece (parity comparison)
-    draw_single_arrow(ax, [(9.30, 3.12), (9.30, 2.69)], BLUE_BD)
-    ax.text(9.42, 2.91, "parity", ha="left", va="center", fontsize=9.2, color=TEXT_SUB)
-
-    # SentencePiece -> Audit & Scoring
+    # PhoBERT-v2 & SentencePiece BOTH feed parallel logits -> Calibration & Audit
+    draw_single_arrow(ax, [(10.35, 3.75), (10.89, 3.75)], BLUE_BD)
+    ax.text(10.62, 3.92, "logits", ha="center", va="bottom", fontsize=8.8, color=TEXT_SUB)
     draw_single_arrow(ax, [(10.35, 2.11), (10.89, 2.11)], BLUE_BD)
+    ax.text(10.62, 2.27, "logits", ha="center", va="bottom", fontsize=8.8, color=TEXT_SUB)
+    # Cross-merge PhoBERT-v2 -> Audit & Scoring cleanly via vertical bus at x=10.62
+    ax.plot([10.62, 10.62], [3.75, 2.11], color=BLUE_BD, lw=1.45, zorder=5)
 
-    # Audit & Scoring -> 1% FPR Gate (double green)
-    draw_double_green_arrow(ax, [(11.86, 2.68), (11.86, 3.20)])
-    ax.text(11.98, 2.94, "calibrate", ha="left", va="center", fontsize=9.2, color=TEXT_SUB)
+    # 1% FPR Calibration -> Audit & Scoring (apply frozen threshold, double green)
+    draw_double_green_arrow(ax, [(11.86, 3.20), (11.86, 2.69)])
+    ax.text(11.98, 2.94, r"apply $\tau$", ha="left", va="center", fontsize=9.2, color=TEXT_SUB)
 
     # Tokenizer Probe -> Statistical Validation Store (double green)
     draw_double_green_arrow(ax, [(6.18, 2.00), (6.18, 0.87), (6.70, 0.87)])
-
-    # SentencePiece -> Statistical Validation Store (double green)
-    draw_double_green_arrow(ax, [(9.30, 1.54), (9.30, 1.34)])
-    ax.text(9.18, 1.44, "logits", ha="right", va="center", fontsize=9.2, color=TEXT_SUB)
+    ax.text(6.05, 1.44, "fertility", ha="right", va="center", fontsize=9.2, color=TEXT_SUB)
 
     # Audit & Scoring -> Statistical Validation Store (double green)
     draw_double_green_arrow(ax, [(11.86, 1.54), (11.86, 0.87), (11.66, 0.87)])
