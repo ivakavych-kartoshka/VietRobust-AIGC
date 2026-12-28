@@ -1,0 +1,148 @@
+{
+  "raw_vi_audit": {
+    "total_input": 46542,
+    "dropped_length": 7966,
+    "kept": 38562,
+    "dropped_duplicate": 14
+  },
+  "pilot_indomain": {
+    "total": 5000,
+    "splits": {
+      "test": {
+        "count": 1000,
+        "labels": {
+          "human": 500,
+          "ai": 500
+        },
+        "generators": {
+          "human": 500,
+          "llama": 125,
+          "gemini": 125,
+          "gpt": 125,
+          "deepseek": 125
+        },
+        "unicode_forms": {
+          "NFC": 989,
+          "MIXED": 11
+        },
+        "mean_syllables": 162.2
+      },
+      "train": {
+        "count": 3000,
+        "labels": {
+          "human": 1500,
+          "ai": 1500
+        },
+        "generators": {
+          "human": 1500,
+          "gpt": 375,
+          "gemini": 375,
+          "deepseek": 375,
+          "llama": 375
+        },
+        "unicode_forms": {
+          "NFC": 2983,
+          "MIXED": 17
+        },
+        "mean_syllables": 160.3
+      },
+      "val": {
+        "count": 1000,
+        "labels": {
+          "ai": 500,
+          "human": 500
+        },
+        "generators": {
+          "gemini": 125,
+          "human": 500,
+          "deepseek": 125,
+          "llama": 125,
+          "gpt": 125
+        },
+        "unicode_forms": {
+          "NFC": 992,
+          "MIXED": 8
+        },
+        "mean_syllables": 162.4
+      }
+    }
+  },
+  "pilot_cross_gen": {
+    "total": 5000,
+    "splits": {
+      "test": {
+        "count": 1000,
+        "labels": {
+          "ai": 500,
+          "human": 500
+        },
+        "generators": {
+          "gemini": 250,
+          "human": 500,
+          "deepseek": 250
+        },
+        "unicode_forms": {
+          "NFC": 991,
+          "MIXED": 9
+        },
+        "mean_syllables": 157.5
+      },
+      "train": {
+        "count": 3000,
+        "labels": {
+          "human": 1500,
+          "ai": 1500
+        },
+        "generators": {
+          "human": 1500,
+          "llama": 750,
+          "gpt": 750
+        },
+        "unicode_forms": {
+          "NFC": 2976,
+          "MIXED": 24
+        },
+        "mean_syllables": 169.9
+      },
+      "val": {
+        "count": 1000,
+        "labels": {
+          "human": 500,
+          "ai": 500
+        },
+        "generators": {
+          "human": 500,
+          "llama": 250,
+          "gpt": 250
+        },
+        "unicode_forms": {
+          "NFC": 994,
+          "MIXED": 6
+        },
+        "mean_syllables": 170.3
+      }
+    }
+  },
+  "pilot_collaborative_test": {
+    "total": 1000,
+    "splits": {
+      "test": {
+        "count": 1000,
+        "labels": {
+          "collaborative": 1000
+        },
+        "generators": {
+          "gemini": 251,
+          "deepseek": 214,
+          "llama": 297,
+          "gpt": 238
+        },
+        "unicode_forms": {
+          "NFC": 999,
+          "MIXED": 1
+        },
+        "mean_syllables": 108.4
+      }
+    }
+  }
+}

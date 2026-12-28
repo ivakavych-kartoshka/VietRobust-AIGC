@@ -1,0 +1,60 @@
+# Hugging Face & local caches (heavy model weights / hub cache)
+.cache/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Raw downloaded datasets & large processed JSONL manifests (reproducible via scripts)
+data/raw/
+data/processed/*.jsonl
+!data/processed/dataset_audit_report.json
+
+# Temporary smoke tests & heavy prediction dumps
+results/_smoke_test/
+results/**/predictions_*.jsonl
+
+# LaTeX build artifacts (keep .tex and compiled .pdf)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets & environment files
+.env
+.env.*
+*.key
+*.pem
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

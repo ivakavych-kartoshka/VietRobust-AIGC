@@ -1,0 +1,60 @@
+project:
+  name: VietRobust-AIGC
+  phase: pilot
+  seeds: [42, 102, 202]
+
+data:
+  pilot_target_docs: 5000
+  min_syllables: 40
+  max_syllables: 600
+  splits:
+    train_ratio: 0.60
+    val_ratio: 0.20
+    test_ratio: 0.20
+  cross_generator_holdout:
+    train_generators: ["gpt", "llama"]
+    unseen_generators: ["gemini", "deepseek"]
+
+transforms:
+  orthographic:
+    intensities: [0.1, 0.3, 0.5, 1.0]
+    families:
+      - diacritic_drop
+      - tone_noise
+      - unicode_nfd
+      - spacing_noise
+      - teencode
+  stylistic:
+    apply_to_ai_only: true
+    min_semantic_similarity: 0.80
+    families:
+      - paraphrasing
+      - formal_to_informal
+      - personalized_rewriting
+      - partial_editing
+
+models:
+  encoders:
+    - name: vinai/phobert-base-v2
+      max_length: 256
+      requires_word_segment: true
+    - name: xlm-roberta-base
+      max_length: 256
+      requires_word_segment: false
+    - name: microsoft/mdeberta-v3-base
+      max_length: 256
+      requires_word_segment: false
+  training:
+    fp16: true
+    per_device_batch_size: 8
+    gradient_accumulation_steps: 2
+    learning_rate: 2.0e-5
+    weight_decay: 0.01
+    warmup_ratio: 0.1
+    epochs: 4
+
+evaluation:
+  target_fpr: 0.01
+  ece_bins: 15
+  bootstrap_resamples: 1000
+  confidence_level: 0.95
