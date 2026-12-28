@@ -8,10 +8,8 @@
 \vspace{2pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l l c c c c r @{}}
 \toprule
-\rowcolor{HeaderBg}
 \textbf{Model} & \textbf{Condition} & \textbf{AUROC} & \textbf{TPR @ $\tau_{\text{clean}}$} & \textbf{ECE (Raw $\to$ T)} & \textbf{ASR} & \textbf{Fert.} \\
 \midrule
-\rowcolor{SubHeaderBg}
 \multicolumn{7}{@{}l}{\textbf{Panel A: In-Domain Evaluation (Trained \& Tested on GPT, Llama, Gemini, DeepSeek)}} \\
 \midrule
 \multirow{7}{*}{\texttt{PhoBERT-v2}}
@@ -38,7 +36,6 @@
   & \texttt{unicode\_nfd}   & $.9651 \pm .0242$ & $\mathbf{.0007} \pm .0009$ & $.498 \to .486$ & $\mathbf{.999}$ & 1.31 \\
   & \texttt{nfd + M1}       & $\mathbf{.9990} \pm .0006$ & $\mathbf{.9920} \pm .0049$ & $.012 \to .015$ & $\mathbf{.000}$ & 2.18 \\
 \midrule
-\rowcolor{SubHeaderBg}
 \multicolumn{7}{@{}l}{\textbf{Panel B: Cross-Generator Holdout (Trained on GPT + Llama; Tested on Unseen Gemini + DeepSeek)}} \\
 \midrule
 \multirow{6}{*}{\texttt{PhoBERT-v2}}

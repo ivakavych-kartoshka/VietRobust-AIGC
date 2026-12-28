@@ -8,7 +8,6 @@
 \vspace{2pt}
 \begin{tabularx}{\textwidth}{@{} c l Y @{}}
 \toprule
-\rowcolor{HeaderBg}
 \textbf{ID} & \textbf{Transformation} & \textbf{Vietnamese Mechanism \& Example} \\
 \midrule
 \texttt{O1} & \texttt{diacritic\_drop} & Strip all tone/vowel marks on fraction $p$ of accented tokens (\textit{``nghiên cứu''} $\to$ \textit{``nghien cuu''}). \\
@@ -17,7 +16,6 @@
 \texttt{O4} & \texttt{spacing\_noise}  & Perturb inter-syllable spaces (double space, syllable merge, or \texttt{U+200B}) at rate $p$. \\
 \texttt{O5} & \texttt{teencode}        & Controlled 30-entry lexicon (\textit{không}$\to$\textit{ko/khum}, \textit{được}$\to$\textit{đc}, \textit{người}$\to$\textit{ng}) at rate $p$. \\
 \midrule
-\rowcolor{HighlightBg}
 \texttt{M1} & \texttt{canonicalize}    & Pre-inference NFC normalization, zero-width stripping (\texttt{U+200B}/\texttt{FEFF}), and space collapse. \\
 \bottomrule
 \end{tabularx}
