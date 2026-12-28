@@ -40,10 +40,10 @@ def aggregate_results() -> Path:
     grouped: Dict[tuple[str, str, str], List[Dict[str, Any]]] = defaultdict(list)
 
     for summary_file in sorted(RESULTS_DIR.rglob("audit_summary.json")):
-        data = json.loads(summary_file.read_text(encoding="utf-8"))
         parts = summary_file.relative_to(RESULTS_DIR).parts
-        if len(parts) < 3:
+        if len(parts) < 3 or parts[0].startswith("_"):
             continue
+        data = json.loads(summary_file.read_text(encoding="utf-8"))
         split_tag, model_tag = parts[0], parts[1]
         for row in data.get("audit_results", []):
             grouped[(split_tag, model_tag, row["condition"])].append(row)
