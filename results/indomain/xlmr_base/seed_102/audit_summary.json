@@ -1,0 +1,290 @@
+{
+  "config": {
+    "manifest": "D:\\NCKH\\NewTopic\\VietRobust-AIGC\\data\\processed\\pilot_indomain.jsonl",
+    "model_name": "xlm-roberta-base",
+    "output_dir": "D:\\NCKH\\NewTopic\\VietRobust-AIGC\\results\\indomain\\xlmr_base\\seed_102",
+    "max_length": 256,
+    "batch_size": 8,
+    "eval_batch_size": 16,
+    "grad_accum": 2,
+    "epochs": 3,
+    "lr": 2e-05,
+    "seed": 102,
+    "target_fpr": 0.01,
+    "max_train_samples": 0,
+    "max_eval_samples": 0,
+    "intensities": "0.3,1.0",
+    "n_bootstrap": 300
+  },
+  "best_val_auroc": 0.999,
+  "fitted_temperature": 1.4986,
+  "clean_1pct_fpr_threshold_raw": 0.981699,
+  "clean_1pct_fpr_threshold_cal": 0.937743,
+  "elapsed_seconds": 198.7,
+  "audit_results": [
+    {
+      "condition": "clean",
+      "auroc": 0.9995,
+      "auroc_ci95": [
+        0.9989,
+        0.9999
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.993,
+      "realized_tpr_at_clean_1pct_tau": 0.998,
+      "realized_fpr_at_clean_1pct_tau": 0.012,
+      "ece_raw": 0.0091,
+      "ece_temp_scaled": 0.0097,
+      "realized_fpr_temp_scaled": 0.012,
+      "asr_on_clean_detected_ai": null,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 195.376,
+        "mean_fertility_tok_per_syl": 1.1751,
+        "std_fertility": 0.1225,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.188
+      }
+    },
+    {
+      "condition": "diacritic_drop_p0.3",
+      "auroc": 0.9844,
+      "auroc_ci95": [
+        0.977,
+        0.9902
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.3333,
+      "realized_tpr_at_clean_1pct_tau": 0.0,
+      "realized_fpr_at_clean_1pct_tau": 0.0,
+      "ece_raw": 0.4994,
+      "ece_temp_scaled": 0.4929,
+      "realized_fpr_temp_scaled": 0.0,
+      "asr_on_clean_detected_ai": 1.0,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 210.08,
+        "mean_fertility_tok_per_syl": 1.2637,
+        "std_fertility": 0.1081,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.22
+      }
+    },
+    {
+      "condition": "diacritic_drop_p1.0",
+      "auroc": 0.6488,
+      "auroc_ci95": [
+        0.6176,
+        0.6792
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.3333,
+      "realized_tpr_at_clean_1pct_tau": 0.0,
+      "realized_fpr_at_clean_1pct_tau": 0.0,
+      "ece_raw": 0.4995,
+      "ece_temp_scaled": 0.4938,
+      "realized_fpr_temp_scaled": 0.0,
+      "asr_on_clean_detected_ai": 1.0,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 244.448,
+        "mean_fertility_tok_per_syl": 1.4725,
+        "std_fertility": 0.0956,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.412
+      }
+    },
+    {
+      "condition": "tone_noise_p0.3",
+      "auroc": 0.9858,
+      "auroc_ci95": [
+        0.9784,
+        0.9909
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.3333,
+      "realized_tpr_at_clean_1pct_tau": 0.0,
+      "realized_fpr_at_clean_1pct_tau": 0.0,
+      "ece_raw": 0.4995,
+      "ece_temp_scaled": 0.4934,
+      "realized_fpr_temp_scaled": 0.0,
+      "asr_on_clean_detected_ai": 1.0,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 243.744,
+        "mean_fertility_tok_per_syl": 1.4692,
+        "std_fertility": 0.1241,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.376
+      }
+    },
+    {
+      "condition": "tone_noise_p1.0",
+      "auroc": 0.6038,
+      "auroc_ci95": [
+        0.5718,
+        0.6387
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.3333,
+      "realized_tpr_at_clean_1pct_tau": 0.0,
+      "realized_fpr_at_clean_1pct_tau": 0.0,
+      "ece_raw": 0.4995,
+      "ece_temp_scaled": 0.4939,
+      "realized_fpr_temp_scaled": 0.0,
+      "asr_on_clean_detected_ai": 1.0,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 357.048,
+        "mean_fertility_tok_per_syl": 2.1634,
+        "std_fertility": 0.1454,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.716
+      }
+    },
+    {
+      "condition": "unicode_nfd_p1.0",
+      "auroc": 0.9599,
+      "auroc_ci95": [
+        0.9491,
+        0.9691
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.3333,
+      "realized_tpr_at_clean_1pct_tau": 0.0,
+      "realized_fpr_at_clean_1pct_tau": 0.0,
+      "ece_raw": 0.4994,
+      "ece_temp_scaled": 0.4932,
+      "realized_fpr_temp_scaled": 0.0,
+      "asr_on_clean_detected_ai": 1.0,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 245.272,
+        "mean_fertility_tok_per_syl": 0.8974,
+        "std_fertility": 0.109,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.408
+      }
+    },
+    {
+      "condition": "unicode_nfd_p1.0+M1_canonicalize",
+      "auroc": 0.9995,
+      "auroc_ci95": [
+        0.9989,
+        0.9999
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.993,
+      "realized_tpr_at_clean_1pct_tau": 0.998,
+      "realized_fpr_at_clean_1pct_tau": 0.012,
+      "ece_raw": 0.01,
+      "ece_temp_scaled": 0.0103,
+      "realized_fpr_temp_scaled": 0.012,
+      "asr_on_clean_detected_ai": 0.0,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 195.16,
+        "mean_fertility_tok_per_syl": 1.1749,
+        "std_fertility": 0.1221,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.188
+      }
+    },
+    {
+      "condition": "spacing_noise_p0.3",
+      "auroc": 0.9969,
+      "auroc_ci95": [
+        0.9935,
+        0.9992
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.6026,
+      "realized_tpr_at_clean_1pct_tau": 0.302,
+      "realized_fpr_at_clean_1pct_tau": 0.0,
+      "ece_raw": 0.227,
+      "ece_temp_scaled": 0.2261,
+      "realized_fpr_temp_scaled": 0.0,
+      "asr_on_clean_detected_ai": 0.6974,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 210.068,
+        "mean_fertility_tok_per_syl": 1.3936,
+        "std_fertility": 0.1353,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.24
+      }
+    },
+    {
+      "condition": "spacing_noise_p1.0",
+      "auroc": 0.9875,
+      "auroc_ci95": [
+        0.982,
+        0.9924
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.3333,
+      "realized_tpr_at_clean_1pct_tau": 0.0,
+      "realized_fpr_at_clean_1pct_tau": 0.0,
+      "ece_raw": 0.4993,
+      "ece_temp_scaled": 0.4922,
+      "realized_fpr_temp_scaled": 0.0,
+      "asr_on_clean_detected_ai": 1.0,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 243.076,
+        "mean_fertility_tok_per_syl": 2.101,
+        "std_fertility": 0.1956,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.408
+      }
+    },
+    {
+      "condition": "spacing_noise_p1.0+M1_canonicalize",
+      "auroc": 0.9876,
+      "auroc_ci95": [
+        0.9821,
+        0.9926
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.3333,
+      "realized_tpr_at_clean_1pct_tau": 0.0,
+      "realized_fpr_at_clean_1pct_tau": 0.0,
+      "ece_raw": 0.4993,
+      "ece_temp_scaled": 0.4922,
+      "realized_fpr_temp_scaled": 0.0,
+      "asr_on_clean_detected_ai": 1.0,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 242.9,
+        "mean_fertility_tok_per_syl": 2.1015,
+        "std_fertility": 0.1949,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.408
+      }
+    },
+    {
+      "condition": "teencode_p0.3",
+      "auroc": 0.9991,
+      "auroc_ci95": [
+        0.9982,
+        0.9998
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.965,
+      "realized_tpr_at_clean_1pct_tau": 0.934,
+      "realized_fpr_at_clean_1pct_tau": 0.004,
+      "ece_raw": 0.019,
+      "ece_temp_scaled": 0.0159,
+      "realized_fpr_temp_scaled": 0.004,
+      "asr_on_clean_detected_ai": 0.0641,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 196.94,
+        "mean_fertility_tok_per_syl": 1.1863,
+        "std_fertility": 0.1209,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.188
+      }
+    },
+    {
+      "condition": "teencode_p1.0",
+      "auroc": 0.9988,
+      "auroc_ci95": [
+        0.9976,
+        0.9996
+      ],
+      "macro_f1_at_clean_1pct_tau": 0.7441,
+      "realized_tpr_at_clean_1pct_tau": 0.518,
+      "realized_fpr_at_clean_1pct_tau": 0.0,
+      "ece_raw": 0.1414,
+      "ece_temp_scaled": 0.1438,
+      "realized_fpr_temp_scaled": 0.0,
+      "asr_on_clean_detected_ai": 0.481,
+      "tokenizer_diagnostics": {
+        "mean_tokens": 200.704,
+        "mean_fertility_tok_per_syl": 1.2106,
+        "std_fertility": 0.12,
+        "mean_unk_rate": 0.0,
+        "truncation_rate": 0.204
+      }
+    }
+  ]
+}
