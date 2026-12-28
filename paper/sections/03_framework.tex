@@ -24,6 +24,6 @@ Let $z(x) = \ell_1(x) - \ell_0(x)$ be the AI-vs-Human logit difference and $p(x)
 \begin{enumerate}
     \item \textbf{Frozen 1\% FPR Calibration:} On clean validation data, we compute the lowest threshold $\tau_{\text{clean}}$ achieving $\text{FPR}(\tau_{\text{clean}}) \le 0.01$. Across all shifted test conditions, we freeze $\tau_{\text{clean}}$ and report \textbf{Realized TPR}, \textbf{Realized FPR}, and \textbf{Attack Success Rate (ASR)} (fraction of clean-detected AI documents flipping below $\tau_{\text{clean}}$).
     \item \textbf{Temperature Scaling (M2):} We fit $T^* = \arg\min_{T>0} \mathrm{NLL}(\sigma(z/T), y)$ on clean validation logits and report 15-bin Expected Calibration Error (\textbf{ECE}) before and after scaling.
-    \item \textbf{Tokenizer Diagnostics (RQ3):} We measure \textbf{fertility} (content tokens per Vietnamese syllable), \texttt{<unk>} rate, and truncation rate ($>256$ tokens).
+    \item \textbf{Tokenizer Diagnostics:} We measure \textbf{fertility} (content tokens per Vietnamese syllable), \texttt{<unk>} rate, and truncation rate ($>256$ tokens).
     \item \textbf{Statistical Validation:} All models run across 3 seeds ($42, 102, 202$, reported as $\text{Mean} \pm \text{Std}$). Pairwise differences at $\tau_{\text{clean}}$ are assessed via continuity-corrected \textbf{McNemar's test} pooled across seeds ($N=3,000$).
 \end{enumerate}
