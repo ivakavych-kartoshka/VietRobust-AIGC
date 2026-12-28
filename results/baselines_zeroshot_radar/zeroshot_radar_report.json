@@ -1,0 +1,86 @@
+{
+  "RADAR_pretrained": {
+    "model": "TrustSafeAI/RADAR-Vicuna-7B",
+    "clean_1pct_tau": 0.940106,
+    "collaborative_ai_flag_rate": 0.008,
+    "results": [
+      {
+        "condition": "clean",
+        "auroc": 0.2359,
+        "auroc_ci95": [
+          0.2062,
+          0.2681
+        ],
+        "realized_tpr_at_clean_1pct_tau": 0.0,
+        "realized_fpr_at_clean_1pct_tau": 0.026,
+        "asr_on_clean_detected_ai": null
+      },
+      {
+        "condition": "diacritic_drop_p0.3",
+        "auroc": 0.2557,
+        "auroc_ci95": [
+          0.2259,
+          0.2869
+        ],
+        "realized_tpr_at_clean_1pct_tau": 0.0,
+        "realized_fpr_at_clean_1pct_tau": 0.012,
+        "asr_on_clean_detected_ai": 0.0
+      },
+      {
+        "condition": "diacritic_drop_p1.0",
+        "auroc": 0.2057,
+        "auroc_ci95": [
+          0.1804,
+          0.2346
+        ],
+        "realized_tpr_at_clean_1pct_tau": 0.0,
+        "realized_fpr_at_clean_1pct_tau": 0.098,
+        "asr_on_clean_detected_ai": 0.0
+      },
+      {
+        "condition": "tone_noise_p1.0",
+        "auroc": 0.217,
+        "auroc_ci95": [
+          0.1913,
+          0.2463
+        ],
+        "realized_tpr_at_clean_1pct_tau": 0.002,
+        "realized_fpr_at_clean_1pct_tau": 0.026,
+        "asr_on_clean_detected_ai": 0.0
+      },
+      {
+        "condition": "teencode_p0.3",
+        "auroc": 0.242,
+        "auroc_ci95": [
+          0.2119,
+          0.272
+        ],
+        "realized_tpr_at_clean_1pct_tau": 0.0,
+        "realized_fpr_at_clean_1pct_tau": 0.028,
+        "asr_on_clean_detected_ai": 0.0
+      },
+      {
+        "condition": "unicode_nfd_p1.0",
+        "auroc": 0.2763,
+        "auroc_ci95": [
+          0.2449,
+          0.3092
+        ],
+        "realized_tpr_at_clean_1pct_tau": 0.0,
+        "realized_fpr_at_clean_1pct_tau": 0.004,
+        "asr_on_clean_detected_ai": 0.0
+      },
+      {
+        "condition": "unicode_nfd_p1.0+M1_canonicalize",
+        "auroc": 0.2398,
+        "auroc_ci95": [
+          0.2107,
+          0.2718
+        ],
+        "realized_tpr_at_clean_1pct_tau": 0.0,
+        "realized_fpr_at_clean_1pct_tau": 0.02,
+        "asr_on_clean_detected_ai": 0.0
+      }
+    ]
+  }
+}

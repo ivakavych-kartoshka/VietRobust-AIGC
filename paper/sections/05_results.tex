@@ -42,3 +42,29 @@ Most unexpectedly, we uncover a \textbf{counterintuitive Unicode NFD asymmetry}:
 \caption{Human--LLM Collaborative Blind Spot across LLM families (Mean $\pm$ Std, 3 seeds): over 92\% of collaborative documents evade binary detectors calibrated at 1\% FPR.}
 \label{fig:fig3}
 \end{figure}
+
+\subsection{Mitigation M3: Leave-One-Family-Out Orthographic-Aware Training}
+Table~\ref{tab:m3_lofo} and Fig.~\ref{fig:fig4} evaluate \textbf{M3-LOFO}, trained with \texttt{M1} plus \emph{only} \texttt{diacritic\_drop} on the Cross-Generator setting (3 seeds). Crucially, breaking the diacritic shortcut transfers zero-shot to \emph{unseen} perturbation families without sacrificing clean performance (\texttt{PhoBERT-v2} clean $\text{TPR} = 99.6\%$, $\text{AUROC} = 0.9991$):
+(1) on unseen \texttt{spacing\_noise\_1.0}, \texttt{PhoBERT-v2 + M3} cuts ASR from $\mathbf{100\% \to 6.2\%}$ ($\text{TPR}: 0.0\% \to 93.5\%$);
+(2) on unseen \texttt{teencode\_1.0}, ASR drops from $49.6\% \to 2.2\%$ (\texttt{PhoBERT-v2}) and $81.9\% \to 4.0\%$ (\texttt{XLM-R});
+(3) on unseen \texttt{tone\_noise\_0.3}, \texttt{M3} completely eliminates \texttt{XLM-R}'s prediction inversion ($\text{AUROC}: \mathbf{0.339 \to 0.990}$, $+0.651$) and lifts \texttt{PhoBERT-v2} TPR from $0.0\% \to 60.9\%$.
+However, full-document tone corruption (\texttt{tone\_noise\_1.0}) still yields $\text{ASR} = 100\%$ at $\tau_{\text{clean}}$ despite strong AUROC recovery ($0.875\text{--}0.896$), delineating the remaining frontier where explicit Vietnamese diacritic/tone restoration is required.
+
+\input{tables/tab6_m3_lofo}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_m3_lofo_recovery.pdf}
+\caption{Baseline vs.\ Mitigation \textbf{M3-LOFO} on Cross-Generator shifts (Mean $\pm$ Std, 3 seeds). Training only with \texttt{diacritic\_drop} + \texttt{M1} eliminates prediction inversion (a) and recovers $93\text{--}99\%$ operational TPR on unseen spacing, teencode, and NFD shifts (b).}
+\label{fig:fig4}
+\end{figure}
+
+\subsection{Zero-Shot, Pretrained RADAR, Context-Length, and Cross-Lingual Audits}
+Table~\ref{tab:baselines_ablations} summarizes our three extended audits:
+\begin{itemize}
+    \item \textbf{Pretrained \texttt{RADAR} \& Zero-Shot \texttt{MLM-PLL} (Panel~A):} English adversarial \texttt{RADAR-Vicuna-7B} fails completely zero-shot on Vietnamese ($\text{AUROC} = 0.236$, $\text{TPR} = 0.0\%$), confirming that English-trained adversarial detectors do not transfer out-of-the-box to Vietnamese. Zero-shot \texttt{PhoBERT MLM-PLL} reaches $\text{AUROC} = 0.868$ on clean text (and retains $0.868$ under \texttt{unicode\_nfd} via \texttt{pyvi}), but delivers only $11.0\%$ TPR at 1\% FPR and collapses to random guessing ($\text{AUROC} = 0.504$) under \texttt{tone\_noise\_1.0}.
+    \item \textbf{Context-Length Ablation at 512 Tokens (Panel~B):} Expanding \texttt{max\_len} to 512 eliminates nearly all truncation for \texttt{XLM-R} ($0.8\text{--}6.8\%$), yet \texttt{XLM-R} \emph{still} suffers severe prediction inversion ($\text{AUROC} = 0.350, 0.322, 0.344$ on \texttt{tone\_0.3}, \texttt{tone\_1.0}, and \texttt{nfd}) and both \texttt{XLM-R} and \texttt{mDeBERTa-v3} still hit $\text{ASR} = 100\%$. This rules out 256-token truncation as the primary cause of collapse.
+    \item \textbf{Cross-Lingual (\texttt{VI} $\to$ \texttt{EN}) \& Long-Document Transfer (Panel~C):} Multilingual encoders trained solely on Vietnamese preserve high English ranking ($\text{AUROC} = 0.990$ for \texttt{XLM-R}, $0.999$ for \texttt{mDeBERTa-v3}), yet \texttt{mDeBERTa-v3} suffers severe cross-lingual threshold collapse ($\text{TPR} = 0.6\%$). Notably, \texttt{M3-LOFO} boosts cross-lingual TPR on \texttt{XLM-R} ($66.4\% \to 89.4\%$) and \texttt{PhoBERT-v2} ($0.0\% \to 43.2\%$), while all detectors remain robust on long Vietnamese documents ($250\text{--}550$ syllables, $\text{AUROC} > 0.985$, $\text{TPR} = 96.2\text{--}98.7\%$).
+\end{itemize}
+
+\input{tables/tab7_baselines_ablations}
