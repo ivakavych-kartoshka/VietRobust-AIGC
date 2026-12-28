@@ -116,6 +116,15 @@ Zero-shot methods---including DetectGPT~\cite{detectgpt2023}, Fast-DetectGPT~\ci
 % ==============================================================================
 \section{The VietRobust-AIGC Audit Framework}
 
+Figure~\ref{fig:arch} illustrates the end-to-end architecture of \textbf{VietRobust-AIGC}, structured into four modular stages: (1) leak-free corpus curation and source-group splitting, (2) deterministic Vietnamese orthographic perturbations (\texttt{O1--O5}) and lightweight canonicalization (\texttt{M1}), (3) dual-paradigm encoder evaluation with tokenizer fertility probing, and (4) clean 1\% FPR calibration, post-hoc temperature scaling (\texttt{M2}), and multi-seed statistical testing.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{../figures/fig0_architecture.pdf}
+\caption{Overall architecture of the \textbf{VietRobust-AIGC} controlled robustness and calibration audit framework across four modular stages: leak-free data curation, controlled Vietnamese orthographic shifts and canonicalization (\texttt{M1}), dual-paradigm tokenization/encoding (\texttt{PhoBERT-v2} vs.\ \texttt{XLM-R}/\texttt{mDeBERTa-v3}), and 1\% FPR calibration with statistical validation.}
+\label{fig:arch}
+\end{figure*}
+
 \subsection{Dataset Audit and Leak-Free Splits}
 We audited public Vietnamese detection resources locally. Repository inspection confirmed that \texttt{ViDetect} currently releases code without data and \texttt{ViAIGS} requires formal institutional access. In contrast, \textbf{FAIDSet} (\texttt{ngocminhta/FAIDSet}, MIT License) provides full public access across four modern LLM families (\texttt{gpt}, \texttt{llama}, \texttt{gemini}, \texttt{deepseek}).
 
