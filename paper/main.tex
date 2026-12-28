@@ -14,8 +14,19 @@
 \usepackage{tabularx}
 \usepackage{multirow}
 \usepackage{array}
+\usepackage{colortbl}
 \usepackage{xcolor}
 \usepackage{hyperref}
+
+\definecolor{HeaderBg}{HTML}{F1F5F9}
+\definecolor{SubHeaderBg}{HTML}{F8FAFC}
+\definecolor{HighlightBg}{HTML}{EDF2F7}
+
+% Allow clean placement of large result tables inside Section 5
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
 
 \renewcommand\UrlFont{\color{blue}\rmfamily}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}

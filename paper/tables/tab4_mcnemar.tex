@@ -1,19 +1,23 @@
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
-\scriptsize
-\caption{Paired McNemar's tests on clean predictions at $\tau_{\text{clean}}$ (pooled across 3 seeds, $N=3,000$).}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.20}
+\caption{Paired McNemar's tests on clean predictions at $\tau_{\text{clean}}$ (pooled across 3 seeds, $N=3{,}000$; $^*$ indicates $p < 0.05$).}
 \label{tab:mcnemar}
-\begin{tabularx}{\textwidth}{l l l r r r c}
+\vspace{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l l l r r r r @{}}
 \toprule
+\rowcolor{HeaderBg}
 \textbf{Setting} & \textbf{Model A} & \textbf{Model B} & \textbf{A\checkmark B$\times$} & \textbf{A$\times$ B\checkmark} & $\chi^2$ & \textbf{$p$-value} \\
 \midrule
-In-Domain & \texttt{PhoBERT-v2} & \texttt{XLM-R-base} & 6 & 24 & 9.6333 & $0.0019^*$ \\
-In-Domain & \texttt{PhoBERT-v2} & \texttt{mDeBERTa-v3} & 14 & 27 & 3.5122 & $0.0609$ \\
-In-Domain & \texttt{XLM-R-base} & \texttt{mDeBERTa-v3} & 17 & 12 & 0.5517 & $0.4576$ \\
+In-Domain & \texttt{PhoBERT-v2} & \texttt{XLM-R-base}  &   6 &  24 &  9.63 & $0.0019^*$ \\
+In-Domain & \texttt{PhoBERT-v2} & \texttt{mDeBERTa-v3} &  14 &  27 &  3.51 & $0.0609\phantom{^*}$ \\
+In-Domain & \texttt{XLM-R-base} & \texttt{mDeBERTa-v3} &  17 &  12 &  0.55 & $0.4576\phantom{^*}$ \\
 \midrule
-Cross-Gen & \texttt{PhoBERT-v2} & \texttt{XLM-R-base} & 113 & 20 & 63.6391 & $<10^{-6*}$ \\
-Cross-Gen & \texttt{PhoBERT-v2} & \texttt{mDeBERTa-v3} & 38 & 21 & 4.3390 & $0.0372^*$ \\
-Cross-Gen & \texttt{XLM-R-base} & \texttt{mDeBERTa-v3} & 41 & 117 & 35.6013 & $<10^{-6*}$ \\
+Cross-Gen & \texttt{PhoBERT-v2} & \texttt{XLM-R-base}  & 113 &  20 & 63.64 & $<10^{-6*}$ \\
+Cross-Gen & \texttt{PhoBERT-v2} & \texttt{mDeBERTa-v3} &  38 &  21 &  4.34 & $0.0372^*$ \\
+Cross-Gen & \texttt{XLM-R-base} & \texttt{mDeBERTa-v3} &  41 & 117 & 35.60 & $<10^{-6*}$ \\
 \bottomrule
-\end{tabularx}
+\end{tabular*}
 \end{table}
