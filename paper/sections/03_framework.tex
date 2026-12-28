@@ -1,0 +1,29 @@
+\section{The VietRobust-AIGC Audit Framework}
+
+Fig.~\ref{fig:arch} presents the end-to-end architecture of \textbf{VietRobust-AIGC}, organized into four modular stages: (1) leak-free corpus curation and source-group splitting, (2) deterministic Vietnamese orthographic perturbations (\texttt{O1--O5}) and pre-inference canonicalization (\texttt{M1}), (3) dual-paradigm encoder evaluation with tokenizer fertility probing, and (4) clean 1\% FPR calibration, post-hoc temperature scaling (\texttt{M2}), and multi-seed statistical validation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig0_architecture.pdf}
+\caption{Overall architecture of the \textbf{VietRobust-AIGC} controlled robustness and calibration audit framework across four modular stages, including the evaluation path for 1,000 Human--LLM collaborative documents.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Dataset Audit and Leak-Free Splits}
+Direct repository inspection confirmed that \texttt{ViDetect} currently releases code without data and \texttt{ViAIGS} requires institutional request. In contrast, \textbf{FAIDSet} (\texttt{ngocminhta/FAIDSet}, MIT License) provides full public access across four modern LLM families (\texttt{gpt}, \texttt{llama}, \texttt{gemini}, \texttt{deepseek}). Since FAIDSet lacks an explicit language field, we filter Vietnamese documents via a strict diacritic detector ($\ge 8$ Vietnamese-specific accented characters), yielding $46,542$ raw Vietnamese records. We then apply: (i) length control ($40 \le \text{syllables} \le 600$, removing $7,966$ outliers), (ii) SHA-256 exact deduplication after NFC/whitespace normalization (removing $14$ duplicates), and (iii) strict \texttt{source\_group\_id} isolation across official \texttt{train}/\texttt{val}/\texttt{test} splits, programmatically verified for zero leakage. Notably, $\sim$1\% of clean records already contained \texttt{MIXED} Unicode forms. Table~\ref{tab:manifests} summarizes the three pilot manifests.
+
+\input{tables/tab1_manifests}
+
+\subsection{Controlled Vietnamese Orthographic Suite (O1--O5) and Mitigation M1}
+To isolate causal effects without API stochasticity or label contamination, we design five deterministic orthographic transformations parameterized by intensity $p \in [0, 1]$ and fixed per-document seeds, applied identically to Human and AI test texts (Table~\ref{tab:transforms}).
+
+\input{tables/tab2_transforms}
+
+\subsection{Operational Calibration and Statistical Protocol}
+Let $z(x) = \ell_1(x) - \ell_0(x)$ be the AI-vs-Human logit difference and $p(x) = \sigma(z(x))$ the raw AI probability.
+\begin{enumerate}
+    \item \textbf{Frozen 1\% FPR Calibration:} On clean validation data, we compute the lowest threshold $\tau_{\text{clean}}$ achieving $\text{FPR}(\tau_{\text{clean}}) \le 0.01$. Across all shifted test conditions, we freeze $\tau_{\text{clean}}$ and report \textbf{Realized TPR}, \textbf{Realized FPR}, and \textbf{Attack Success Rate (ASR)} (fraction of clean-detected AI documents flipping below $\tau_{\text{clean}}$).
+    \item \textbf{Temperature Scaling (M2):} We fit $T^* = \arg\min_{T>0} \mathrm{NLL}(\sigma(z/T), y)$ on clean validation logits and report 15-bin Expected Calibration Error (\textbf{ECE}) before and after scaling.
+    \item \textbf{Tokenizer Diagnostics (RQ3):} We measure \textbf{fertility} (content tokens per Vietnamese syllable), \texttt{<unk>} rate, and truncation rate ($>256$ tokens).
+    \item \textbf{Statistical Validation:} All models run across 3 seeds ($42, 102, 202$, reported as $\text{Mean} \pm \text{Std}$). Pairwise differences at $\tau_{\text{clean}}$ are assessed via continuity-corrected \textbf{McNemar's test} pooled across seeds ($N=3,000$).
+\end{enumerate}

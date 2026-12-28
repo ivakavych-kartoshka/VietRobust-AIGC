@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Controlled Vietnamese orthographic transformations (\texttt{O1--O5}) and pre-inference canonicalization (\texttt{M1}).}
+\label{tab:transforms}
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\textbf{ID} & \textbf{Transform} & \textbf{Vietnamese Mechanism \& Example} \\
+\midrule
+\texttt{O1} & \texttt{diacritic\_drop} & Strip all tone/vowel marks on fraction $p$ of accented tokens: \textit{``nghiên cứu''} $\to$ \textit{``nghien cuu''}. \\
+\texttt{O2} & \texttt{tone\_noise} & Swap confusable tone pairs (\textit{hỏi}$\leftrightarrow$\textit{ngã}, \textit{sắc}$\leftrightarrow$\textit{nặng}, \textit{huyền}$\leftrightarrow$\textit{ngang}) on fraction $p$. \\
+\texttt{O3} & \texttt{unicode\_nfd} & Decompose precomposed NFC into combining-mark NFD (visually identical on screen). \\
+\texttt{O4} & \texttt{spacing\_noise} & Perturb inter-syllable spaces (double space, syllable merge, or zero-width \texttt{U+200B}) at rate $p$. \\
+\texttt{O5} & \texttt{teencode} & Controlled 30-entry lexicon (\textit{không}$\to$\textit{ko/khum}, \textit{được}$\to$\textit{đc}, \textit{người}$\to$\textit{ng}) at rate $p$. \\
+\midrule
+\texttt{M1} & \texttt{canonicalize} & NFC normalization, zero-width stripping (\texttt{U+200B}/\texttt{FEFF}), and whitespace collapse. \\
+\bottomrule
+\end{tabularx}
+\end{table}

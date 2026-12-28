@@ -1,0 +1,12 @@
+\section{Discussion, Limitations, and Conclusion}
+
+\textbf{Practical Recommendations.}
+(1) Deploy mandatory pre-inference Unicode NFC and whitespace canonicalization (\texttt{M1}) before any Vietnamese tokenizer to eliminate invisible NFD evasion at zero cost;
+(2) Always audit realized TPR/FPR at frozen clean-calibrated thresholds alongside ECE rather than relying on AUROC alone;
+(3) Combine diacritic restoration with explicit three-way (Human / Collaborative / AI) training~\cite{faid2025} to close the $>92\%$ collaborative blind spot.
+
+\noindent\textbf{Limitations and Ethical Considerations.}
+Our empirical corpus derives from \texttt{FAIDSet-VI} (academic domain); extending the audit to essays (\texttt{ViDetect}), social media (\texttt{ViAIGS}), LLM-paraphrasing evasion, and zero-shot detectors (\texttt{VietBinoculars}, \texttt{Fast-DetectGPT}) is planned for Phase~2. All data are publicly licensed (MIT) with no personal identifiers, and our audit is strictly defensive---exposing brittle shortcuts so institutions avoid unreliable accusations.
+
+\noindent\textbf{Conclusion.}
+We introduced \textbf{VietRobust-AIGC}, demonstrating across 18 multi-seed checkpoints that near-perfect clean AUROC ($>0.99$) hides 100\% operational evasion under minor Vietnamese diacritic/tone noise, severe Unicode NFD failure and cross-generator prediction inversion in SentencePiece encoders, and a $>92\%$ blind spot on collaborative writing. Word-segmented \texttt{PhoBERT-v2} coupled with lightweight canonicalization (\texttt{M1}) offers substantially stronger stability, laying a rigorous foundation for trustworthy Vietnamese AIGC detection.

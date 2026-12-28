@@ -1,0 +1,50 @@
+% Springer LNNS / LNCS Official Formatting (llncs.cls)
+% Modular Overleaf-ready structure directly under paper/
+% Compile with: xelatex main -> bibtex main -> xelatex main -> xelatex main
+\documentclass[runningheads]{llncs}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.84]
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\sloppy
+
+\title{VietRobust-AIGC: A Controlled Robustness and Calibration Audit of Vietnamese AI-Generated Text Detection under Orthographic, Cross-Generator, and Collaborative Shifts}
+\titlerunning{VietRobust-AIGC: Robustness Audit of Vietnamese AIGC Detection}
+
+\author{First Author\inst{1}\orcidID{0000-0000-0000-0000} \and
+Second Author\inst{1}\orcidID{0000-0000-0000-0000}}
+\authorrunning{F. Author et al.}
+
+\institute{Faculty of Information Technology, University Name, Vietnam\\
+\email{\{author1,author2\}@university.edu.vn}\\
+\url{https://github.com/ivakavych-kartoshka/VietRobust-AIGC}}
+
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_framework}
+\input{sections/04_experiments}
+\input{sections/05_results}
+\input{sections/06_conclusion}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

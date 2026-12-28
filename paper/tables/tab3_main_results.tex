@@ -1,0 +1,63 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Main 3-Seed Audit Results (\textbf{Mean $\pm$ Std} across seeds 42, 102, 202; $N=1,000$ test docs). Realized TPR and ASR are measured at the frozen clean 1\% FPR threshold $\tau_{\text{clean}}$. Bold highlights total collapse ($\text{ASR} \ge 98\%$), prediction inversion ($\text{AUROC} < 0.50$), or full recovery ($\text{ASR}=0.0\%$).}
+\label{tab:main_results}
+\begin{tabularx}{\textwidth}{l l l c c c c c}
+\toprule
+\textbf{Set.} & \textbf{Model} & \textbf{Condition} & \textbf{AUROC} & \textbf{TPR @ $\tau_{\text{clean}}$} & \textbf{ECE (Raw$\to$T)} & \textbf{ASR} & \textbf{Fert.} \\
+\midrule
+\multirow{18}{*}{\rotatebox[origin=c]{90}{In-Domain}}
+ & \multirow{7}{*}{\texttt{PhoBERT}}
+   & \texttt{clean} & $.9985 \pm .0003$ & $.9927 \pm .0041$ & $.025 \to .025$ & --- & 0.89 \\
+ & & \texttt{diacritic\_0.3} & $.9813 \pm .0173$ & $\mathbf{.0000} \pm .0000$ & $.474 \to .462$ & $\mathbf{1.000}$ & 1.10 \\
+ & & \texttt{diacritic\_1.0} & $.9175 \pm .0122$ & $\mathbf{.0000} \pm .0000$ & $.488 \to .473$ & $\mathbf{1.000}$ & 1.43 \\
+ & & \texttt{tone\_1.0} & $.8999 \pm .0108$ & $\mathbf{.0000} \pm .0000$ & $.490 \to .474$ & $\mathbf{1.000}$ & 1.75 \\
+ & & \texttt{teencode\_0.3} & $.9975 \pm .0009$ & $.9073 \pm .0702$ & $.013 \to .013$ & $.086$ & 0.91 \\
+ & & \texttt{unicode\_nfd} & $\mathbf{.9985} \pm .0003$ & $\mathbf{.9927} \pm .0041$ & $.025 \to .025$ & $\mathbf{.000}$ & 0.55 \\
+ & & \texttt{nfd + M1} & $.9985 \pm .0003$ & $.9927 \pm .0041$ & $.025 \to .025$ & $\mathbf{.000}$ & 0.90 \\
+\cmidrule{2-8}
+ & \multirow{5}{*}{\texttt{XLM-R}}
+   & \texttt{clean} & $.9987 \pm .0011$ & $.9920 \pm .0043$ & $.012 \to .014$ & --- & 1.18 \\
+ & & \texttt{diacritic\_1.0} & $.6695 \pm .0295$ & $\mathbf{.0000} \pm .0000$ & $.500 \to .490$ & $\mathbf{1.000}$ & 1.47 \\
+ & & \texttt{tone\_1.0} & $.7006 \pm .1142$ & $\mathbf{.0000} \pm .0000$ & $.500 \to .490$ & $\mathbf{1.000}$ & 2.17 \\
+ & & \texttt{unicode\_nfd} & $.8515 \pm .1300$ & $\mathbf{.0000} \pm .0000$ & $.499 \to .489$ & $\mathbf{1.000}$ & 0.90 \\
+ & & \texttt{nfd + M1} & $\mathbf{.9987} \pm .0010$ & $\mathbf{.9920} \pm .0043$ & $.012 \to .014$ & $\mathbf{.000}$ & 1.18 \\
+\cmidrule{2-8}
+ & \multirow{6}{*}{\texttt{mDeBERTa}}
+   & \texttt{clean} & $.9990 \pm .0006$ & $.9907 \pm .0057$ & $.012 \to .015$ & --- & 2.18 \\
+ & & \texttt{diacritic\_1.0} & $.9873 \pm .0056$ & $\mathbf{.0000} \pm .0000$ & $.483 \to .464$ & $\mathbf{1.000}$ & 1.49 \\
+ & & \texttt{tone\_1.0} & $.7069 \pm .1319$ & $\mathbf{.0000} \pm .0000$ & $.499 \to .487$ & $\mathbf{1.000}$ & 2.53 \\
+ & & \texttt{teencode\_0.3} & $.9945 \pm .0037$ & $.7027 \pm .1870$ & $.067 \to .059$ & $.291$ & 2.18 \\
+ & & \texttt{unicode\_nfd} & $.9651 \pm .0242$ & $\mathbf{.0007} \pm .0009$ & $.498 \to .486$ & $\mathbf{.999}$ & 1.31 \\
+ & & \texttt{nfd + M1} & $\mathbf{.9990} \pm .0006$ & $\mathbf{.9920} \pm .0049$ & $.012 \to .015$ & $\mathbf{.000}$ & 2.18 \\
+\midrule
+\multirow{18}{*}{\rotatebox[origin=c]{90}{Cross-Generator}}
+ & \multirow{6}{*}{\texttt{PhoBERT}}
+   & \texttt{clean} & $.9984 \pm .0005$ & $.9927 \pm .0009$ & $.024 \to .024$ & --- & 0.87 \\
+ & & \texttt{diacritic\_1.0} & $.8766 \pm .0534$ & $\mathbf{.0000} \pm .0000$ & $.497 \to .482$ & $\mathbf{1.000}$ & 1.42 \\
+ & & \texttt{tone\_1.0} & $.8755 \pm .0105$ & $\mathbf{.0000} \pm .0000$ & $.496 \to .480$ & $\mathbf{1.000}$ & 1.74 \\
+ & & \texttt{teencode\_0.3} & $.9982 \pm .0003$ & $.8853 \pm .1100$ & $.014 \to .011$ & $.108$ & 0.89 \\
+ & & \texttt{unicode\_nfd} & $\mathbf{.9984} \pm .0005$ & $\mathbf{.9927} \pm .0009$ & $.024 \to .024$ & $\mathbf{.000}$ & 0.53 \\
+ & & \texttt{nfd + M1} & $.9984 \pm .0005$ & $.9927 \pm .0009$ & $.024 \to .024$ & $\mathbf{.000}$ & 0.87 \\
+\cmidrule{2-8}
+ & \multirow{6}{*}{\texttt{XLM-R}}
+   & \texttt{clean} & $.9962 \pm .0022$ & $.9220 \pm .0553$ & $.028 \to .026$ & --- & 1.17 \\
+ & & \texttt{diacritic\_1.0} & $.5175 \pm .1453$ & $\mathbf{.0000} \pm .0000$ & $.500 \to .486$ & $\mathbf{1.000}$ & 1.47 \\
+ & & \texttt{tone\_0.3} & $\mathbf{.3391} \pm .0998$ & $\mathbf{.0000} \pm .0000$ & $.498 \to .483$ & $\mathbf{1.000}$ & 1.47 \\
+ & & \texttt{teencode\_0.3} & $.9899 \pm .0104$ & $.6187 \pm .2371$ & $.021 \to .025$ & $.342$ & 1.18 \\
+ & & \texttt{unicode\_nfd} & $.5248 \pm .1325$ & $\mathbf{.0000} \pm .0000$ & $.496 \to .481$ & $\mathbf{1.000}$ & 0.89 \\
+ & & \texttt{nfd + M1} & $\mathbf{.9962} \pm .0022$ & $\mathbf{.9220} \pm .0553$ & $.028 \to .026$ & $\mathbf{.000}$ & 1.17 \\
+\cmidrule{2-8}
+ & \multirow{6}{*}{\texttt{mDeBERTa}}
+   & \texttt{clean} & $.9975 \pm .0007$ & $.9767 \pm .0176$ & $.016 \to .019$ & --- & 2.19 \\
+ & & \texttt{diacritic\_1.0} & $.7743 \pm .1295$ & $\mathbf{.0000} \pm .0000$ & $.498 \to .477$ & $\mathbf{1.000}$ & 1.49 \\
+ & & \texttt{tone\_1.0} & $\mathbf{.4151} \pm .0739$ & $\mathbf{.0000} \pm .0000$ & $.499 \to .484$ & $\mathbf{1.000}$ & 2.52 \\
+ & & \texttt{teencode\_0.3} & $.9952 \pm .0028$ & $.7233 \pm .1827$ & $.035 \to .032$ & $.263$ & 2.18 \\
+ & & \texttt{unicode\_nfd} & $.7677 \pm .0959$ & $\mathbf{.0000} \pm .0000$ & $.498 \to .483$ & $\mathbf{1.000}$ & 1.30 \\
+ & & \texttt{nfd + M1} & $\mathbf{.9975} \pm .0007$ & $\mathbf{.9767} \pm .0176$ & $.017 \to .020$ & $\mathbf{.000}$ & 2.19 \\
+\bottomrule
+\end{tabularx}
+\end{table}

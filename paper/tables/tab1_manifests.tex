@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Verified leak-free pilot manifests built from FAIDSet-VI ($38,562$ audited Vietnamese documents).}
+\label{tab:manifests}
+\begin{tabularx}{\textwidth}{l c Y c}
+\toprule
+\textbf{Manifest} & \textbf{Split (Tr/Va/Te)} & \textbf{Generator Composition} & \textbf{Mean Syl.} \\
+\midrule
+\texttt{pilot\_indomain} & 3,000 / 1,000 / 1,000 & 50\% Human / 50\% AI balanced across \texttt{gpt, llama, gemini, deepseek} & 160--162 \\
+\texttt{pilot\_cross\_gen} & 3,000 / 1,000 / 1,000 & Tr/Va: \texttt{human + gpt + llama}; Unseen Te: \texttt{human + gemini + deepseek} & 158--170 \\
+\texttt{pilot\_collab} & 0 / 0 / 1,000 & Official test human--LLM collaborative texts across all 4 LLMs & 108.4 \\
+\bottomrule
+\end{tabularx}
+\end{table}

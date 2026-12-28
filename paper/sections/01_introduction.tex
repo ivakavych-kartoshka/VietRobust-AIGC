@@ -1,0 +1,16 @@
+\section{Introduction}
+
+The rapid proliferation of Large Language Models (LLMs) capable of fluent Vietnamese generation---including GPT-4o, Gemini, Llama-3, and DeepSeek---has created urgent demand for reliable Vietnamese AI-generated content (AIGC) detectors in academic integrity screening and content moderation. Recent Vietnamese datasets such as ViDetect~\cite{videtect2024}, FAIDSet~\cite{faid2025}, and ViAIGS~\cite{viaigs2026}, alongside zero-shot frameworks like VietBinoculars~\cite{vietbinoculars2025}, report near-ceiling classification performance ($\text{AUROC} > 0.99$) on clean in-distribution test splits.
+
+However, high AUROC on clean benchmarks conceals two severe vulnerabilities in real-world Vietnamese deployment:
+First, \textbf{Vietnamese exhibits orthographic and tokenization dynamics absent in English.} As a tonal, isolating language, Vietnamese separates \emph{syllables} with whitespace and encodes both vowel quality and lexical tone via dense diacritics (e.g., \textit{a, á, à, ả, ạ, â, ấ, ă, ắ}). Modern LLMs almost invariably generate clean, NFC-normalized, fully accented Vietnamese, creating a strong \emph{orthographic shortcut} (``clean orthography $\Rightarrow$ AI; missing diacritics or typing noise $\Rightarrow$ Human''). Moreover, Vietnamese detectors span two distinct tokenization paradigms---word-segmented BPE (\texttt{PhoBERT}~\cite{phobert2020} via \texttt{pyvi}/\texttt{VnCoreNLP}) versus multilingual SentencePiece (\texttt{XLM-R}, \texttt{mDeBERTa-v3})---whose failure behaviors under Vietnamese surface noise remain unquantified.
+
+Second, \textbf{deployment requires strict False Positive Rate (FPR) control.} Falsely flagging human authors incurs high academic and reputational costs; operational systems therefore calibrate a fixed decision threshold $\tau_{\text{clean}}$ on clean validation data to enforce $\text{FPR} \le 1\%$~\cite{dipper2023,binoculars2024}. Under covariate shifts, ranking (AUROC) may remain high while output probabilities shift systematically downward, causing total failure at $\tau_{\text{clean}}$.
+
+We address these gaps through \textbf{VietRobust-AIGC}, structured around four research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Orthographic Sensitivity):} How do controlled Vietnamese orthographic perturbations differentially degrade ranking (AUROC) versus operational reliability (TPR at $\tau_{\text{clean}}$, ASR, ECE) across intensities?
+    \item \textbf{RQ2 (Cross-Generator Generalization):} How well do detectors generalize to unseen LLM families (trained on GPT+Llama, tested on Gemini+DeepSeek), and how do unseen generators compound with orthographic shifts?
+    \item \textbf{RQ3 (Mechanistic Diagnosis):} To what extent do detectors exhibit \emph{tokenizer-induced collapse} (fertility explosion) and \emph{Unicode normalization asymmetry} across word-segmented BPE versus SentencePiece?
+    \item \textbf{RQ4 (Calibration, Mitigation, and Collaborative Shift):} How much 1\% FPR reliability can lightweight canonicalization (M1) and temperature scaling (M2) recover, and how do binary detectors behave on human--LLM collaborative texts?
+\end{itemize}

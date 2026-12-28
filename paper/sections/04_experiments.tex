@@ -1,0 +1,7 @@
+\section{Experimental Setup}
+
+We contrast three pretrained encoders spanning Vietnamese tokenization families:
+(1) \textbf{\texttt{vinai/phobert-base-v2}} (135M params): monolingual Vietnamese RoBERTa with word-segmented BPE via \texttt{pyvi.ViTokenizer};
+(2) \textbf{\texttt{xlm-roberta-base}} (278M params): multilingual SentencePiece encoder; and
+(3) \textbf{\texttt{microsoft/mdeberta-v3-base}} (278M params): multilingual DeBERTa-v3 with disentangled attention and SentencePiece.
+All 18 training runs (3 seeds $\times$ 3 models $\times$ 2 settings) use \texttt{max\_len=256} for fair parity on a single NVIDIA RTX 4060 GPU (8\,GB VRAM), FP16 mixed precision, batch size 8 with gradient accumulation 2 (effective BS $=16$), AdamW ($\text{lr}=2\times 10^{-5}$, weight decay 0.01, 10\% linear warmup), and 3 epochs. Best checkpoints are chosen strictly by clean validation AUROC. Orthographic audits run at $p \in \{0.3, 1.0\}$ (and $p=1.0$ for \texttt{unicode\_nfd}).
