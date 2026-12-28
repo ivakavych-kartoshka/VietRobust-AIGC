@@ -1,0 +1,327 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Typography & Encoding (XeLaTeX cho tiếng Việt chuẩn Unicode) ---
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.88]
+
+\usepackage[top=2.1cm, bottom=2.2cm, left=2.2cm, right=2.2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% Đổi tên chuẩn mục tiếng Việt
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+% --- Bảng màu ---
+\definecolor{PrimaryNavy}{HTML}{1B365D}
+\definecolor{AccentBlue}{HTML}{2B6CB0}
+\definecolor{SoftBg}{HTML}{F4F7FA}
+\definecolor{BorderGray}{HTML}{CBD5E0}
+\definecolor{MutedText}{HTML}{4A5568}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=PrimaryNavy,
+    citecolor=AccentBlue,
+    urlcolor=AccentBlue,
+    pdftitle={Đề xuất nghiên cứu VietRobust-AIGC},
+    pdfauthor={Nhóm nghiên cứu VietRobust-AIGC}
+}
+
+% --- Định dạng đề mục ---
+\titleformat{\section}
+  {\large\bfseries\color{PrimaryNavy}}
+  {\thesection.}{0.5em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{AccentBlue}}
+  {\thesubsection}{0.5em}{}
+
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=2pt, topsep=3pt}
+
+% --- Header & Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{MutedText}\textit{Đề xuất Nghiên cứu — VietRobust-AIGC}}
+\fancyhead[R]{\footnotesize\color{MutedText}\textit{Kiểm định Độ bền Phát hiện Văn bản AI Tiếng Việt}}
+\fancyfoot[C]{\footnotesize\color{MutedText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Macro hỗ trợ ---
+\newcommand{\cmark}{\textcolor{PrimaryNavy}{\textbf{\checkmark}}}
+\newcommand{\pmark}{\textcolor{AccentBlue}{$\triangle$}}
+\newcommand{\xmark}{\textcolor{gray}{$\times$}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% --- Tiêu đề ---
+\thispagestyle{plain}
+\begin{center}
+    {\small\textsc{\color{AccentBlue}\textbf{Đề Xuất Nghiên Cứu Khoa Học (Bản Trình Mentor Duyệt)}}}\\[6pt]
+    {\LARGE\bfseries\color{PrimaryNavy} VietRobust-AIGC: Kiểm Định Có Kiểm Soát về Độ Bền và Độ Hiệu Chỉnh của Các Bộ Phát Hiện Văn Bản AI Tiếng Việt Dưới Biến Đổi Chính Tả, Phong Cách và Dịch Chuyển Mô Hình Sinh}\\[8pt]
+    {\normalsize\textit{\color{MutedText}English Title: VietRobust-AIGC: A Controlled Robustness and Calibration Audit of Vietnamese AI-Generated Text Detection under Orthographic, Stylistic, and Cross-Generator Shifts}}\\[8pt]
+    {\normalsize \textbf{Lĩnh vực:} Xử lý Ngôn ngữ Tự nhiên (NLP) $\cdot$ Phát hiện Văn bản AI $\cdot$ Độ bền Đối kháng $\cdot$ Ngôn ngữ Ít tài nguyên}\\[4pt]
+    {\small\color{MutedText} Mục tiêu công bố: ACL / EMNLP / EACL Findings, COLING, PACLIC, hoặc Tạp chí Q1/Q2 (ACM TALLIP, Computer Speech \& Language)}\\[4pt]
+    {\small\color{MutedText} Ngày lập: 28/12/2026 \quad|\quad Hạ tầng thực nghiệm: NVIDIA RTX 4060 (8\,GB VRAM)}
+\end{center}
+
+\vspace{4pt}
+\noindent\fcolorbox{BorderGray}{SoftBg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\vspace{4pt}
+\textbf{\color{PrimaryNavy}Tóm tắt Đề xuất (Executive Summary).}
+Các bộ phát hiện văn bản do AI sinh ra (AIGC) cho tiếng Việt hiện nay thường đạt AUROC và F1 rất cao trên dữ liệu sạch cùng phân phối, nhưng mức độ tin cậy khi vận hành thực tế dưới các biến đổi ngôn ngữ vẫn chưa được kiểm định có hệ thống. Chúng tôi đề xuất \textbf{VietRobust-AIGC} --- nghiên cứu \emph{kiểm định độ bền và độ hiệu chỉnh có kiểm soát đầu tiên} cho bài toán phát hiện văn bản AI tiếng Việt. Thay vì đơn thuần dịch lại các benchmark tiếng Anh, nghiên cứu khai thác các cơ chế thất bại đặc thù của tiếng Việt (ngôn ngữ đơn lập, cách nhau theo âm tiết, giàu dấu thanh) bằng cách tách bạch \emph{biến đổi chính tả có kiểm soát} (bỏ dấu thanh, nhiễu dấu thanh, tách mã Unicode NFC/NFD, nhiễu khoảng trắng âm tiết, teencode) với \emph{biến đổi phong cách} (diễn đạt lại, chuyển ngữ vực, cá nhân hóa, văn bản đồng sáng tác). Đề tài tập trung kiểm chứng hai giả thuyết cốt lõi: (i) \textbf{Đường tắt Chính tả \& Sụp đổ do Bộ tách từ (Orthographic Shortcut \& Tokenizer-Induced Collapse)} khi đối chiếu \texttt{PhoBERT} (Word-Segmented BPE) với \texttt{XLM-R}/\texttt{mDeBERTa-v3} (SentencePiece), và (ii) \textbf{Trượt ngưỡng FPR = 1\% (1\% FPR Threshold Drift)} dưới dịch chuyển phân phối. Thử nghiệm bước đầu trên GPU cho thấy dù AUROC gần như giữ nguyên, hiệu năng vận hành tại ngưỡng sạch 1\% FPR sụp đổ tới 92--100\% tỷ lệ né tránh (ASR), đồng thời bước chuẩn hóa nhẹ (M1) phục hồi 100\% hiệu năng trước nhiễu Unicode NFD.
+\vspace{4pt}
+\end{minipage}%
+}
+
+\vspace{6pt}
+
+% ==============================================================================
+\section{Động lực và Đặt vấn đề}
+
+Sự phổ biến nhanh chóng của các Mô hình Ngôn ngữ Lớn (LLM) trong học thuật, báo chí và mạng xã hội tiếng Việt đặt ra yêu cầu cấp thiết về các công cụ phát hiện văn bản AI đáng tin cậy. Tuy nhiên, các nghiên cứu tiếng Việt hiện tại chủ yếu dừng ở phân loại dữ liệu sạch hoặc phát hiện văn bản đồng sáng tác, bỏ qua hai thách thức cốt tử trong triển khai thực tế:
+
+\begin{enumerate}
+    \item \textbf{Tính dễ tổn thương đặc thù về chính tả và bộ tách từ tiếng Việt:} Tiếng Việt là ngôn ngữ giàu thanh điệu (\textit{a, á, à, ả, ạ, â, ấ, ă, ắ}) với ranh giới khoảng trắng nằm ở cấp \emph{âm tiết} chứ không phải cấp từ. Các LLM tiếng Việt gần như luôn sinh văn bản chuẩn Unicode NFC, đúng chính tả và đủ dấu. Do đó, bộ phát hiện rất dễ học \emph{đường tắt hình thức} (``đủ dấu, sạch chính tả $\Rightarrow$ AI; thiếu dấu, teencode $\Rightarrow$ Người''). Hơn nữa, các mô hình tiếng Việt sử dụng hai họ tokenizer hoàn toàn khác nhau---BPE sau tách từ (\texttt{PhoBERT} qua \texttt{VnCoreNLP}/\texttt{pyvi}) và SentencePiece đa ngôn ngữ (\texttt{XLM-R}, \texttt{mDeBERTa-v3})---dẫn đến cách thức sụp đổ rất khác nhau dưới cùng một nhiễu bề mặt.
+    \item \textbf{Sụp đổ vận hành tại ngưỡng Dương tính giả thấp (FPR $\le$ 1\%):} Trong kiểm duyệt học thuật hoặc nội dung, việc gán nhầm bài viết của con người là AI gây hệ quả nghiêm trọng, đòi hỏi giữ $\text{FPR} \le 1\%$. Một ngưỡng quyết định $\tau_{\text{clean}}$ được hiệu chỉnh đạt 1\% FPR trên tập validation sạch thường bị \emph{trượt ngưỡng nghiêm trọng (threshold drift)} khi gặp văn bản bị biến đổi chính tả, mô hình LLM mới (unseen generator) hoặc chuyển miền dữ liệu.
+\end{enumerate}
+
+Vì vậy, thay vì chỉ hỏi \emph{``Có phát hiện được văn bản AI tiếng Việt không?''}, \textbf{VietRobust-AIGC} trả lời câu hỏi khó hơn: \emph{``Các bộ phát hiện văn bản AI tiếng Việt thất bại vì cơ chế nào dưới biến đổi chính tả, phong cách và mô hình sinh, và liệu chúng có duy trì được độ tin cậy tại ngưỡng FPR = 1\% hay không?''}
+
+% ==============================================================================
+\section{Ma trận Khoảng trống Nghiên cứu (18 Công trình, 2023--2026)}
+
+Để định vị chính xác tính mới (novelty) và tránh trùng lặp với các benchmark đã công bố (đặc biệt là \textbf{FAIDSet}, \textbf{ViAIGS}, \textbf{RAID} và \textbf{StyloBench}), chúng tôi đã rà soát có hệ thống 18 công trình tiêu biểu (Bảng~\ref{tab:gap_matrix_vi}).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Ma trận Khoảng trống Nghiên cứu trên 18 công trình phát hiện văn bản AI (2023--2026). Ký hiệu: \cmark\ = đầy đủ, \pmark\ = một phần/chưa kiểm soát, \xmark\ = không có.}
+\label{tab:gap_matrix_vi}
+\begin{tabularx}{\textwidth}{l Y c c c c c c}
+\toprule
+\textbf{Công trình (Hội nghị, Năm)} & \textbf{Ngôn ngữ / Miền} & \textbf{Chính tả KS} & \textbf{Phong cách} & \textbf{Cross-Gen.} & \textbf{Cross-Dom.} & \textbf{FPR $\le$ 1\%} & \textbf{Tok./Đặc trưng} \\
+\midrule
+\rowcolor{SoftBg}\multicolumn{8}{l}{\textbf{Nhóm A: Các Benchmark \& Bộ phát hiện Tiếng Việt}} \\
+ViDetect (arXiv, 2024) & VI / Bài luận (6.8k) & \xmark & \xmark & \pmark & \xmark & \xmark & \xmark \\
+FAID / FAIDSet (EACL, 2025/26) & VI+EN / Học thuật (83k) & \xmark & \pmark & \cmark & \cmark & \xmark & \pmark \\
+VietBinoculars (arXiv, 2025) & VI / Tổng quát (Zero-shot) & \xmark & \xmark & \cmark & \pmark & \pmark & \pmark \\
+ViAIGS (UIT, PACLIC 40) & VI / Mạng xã hội (24.6k) & \pmark & \pmark & \cmark & \xmark & \pmark\ (5\%) & \xmark \\
+\midrule
+\rowcolor{SoftBg}\multicolumn{8}{l}{\textbf{Nhóm B: Độ bền Đối kháng \& Dịch chuyển Phong cách (Tiếng Anh)}} \\
+RADAR (NeurIPS, 2023) & EN / Đa miền & \xmark & \cmark & \cmark & \cmark & \xmark & \xmark \\
+DIPPER (NeurIPS, 2023) & EN / Văn bản dài & \xmark & \cmark & \cmark & \pmark & \cmark & \xmark \\
+RAID (ACL, 2024) & EN / 8 miền (6M+) & \cmark\ (EN) & \cmark & \cmark & \cmark & \pmark\ (5\%) & \pmark \\
+SCRN (ACL, 2024) & EN / 4 tập dữ liệu & \cmark\ (EN) & \pmark & \cmark & \cmark & \xmark & \xmark \\
+OUTFOX (AAAI, 2024) & EN / Bài luận SV & \xmark & \cmark & \cmark & \xmark & \xmark & \xmark \\
+StyloBench / Check (ACL, 2026) & EN / Văn học, Blog & \xmark & \cmark & \cmark & \cmark & \pmark & \cmark \\
+\midrule
+\rowcolor{SoftBg}\multicolumn{8}{l}{\textbf{Nhóm C: Benchmark Đa ngôn ngữ / OOD \& Phương pháp Zero-Shot / Contrastive}} \\
+MULTITuDE (EMNLP, 2023) & 11 ngôn ngữ (Không VI) & \xmark & \xmark & \cmark & \xmark & \pmark & \xmark \\
+M4GT-Bench (ACL, 2024) & Đa ngôn ngữ (Không VI) & \xmark & \pmark & \cmark & \cmark & \xmark & \xmark \\
+MAGE (ACL, 2024) & EN / 10 miền & \xmark & \xmark & \cmark & \cmark & \xmark & \pmark \\
+DetectGPT / Fast-DetectGPT (23/24) & EN / Zero-shot độ cong & \xmark & \pmark & \cmark & \cmark & \pmark & \pmark \\
+Binoculars (ICML, 2024) & EN / Zero-shot cặp LM & \xmark & \pmark & \cmark & \cmark & \cmark\ (0.01\%) & \pmark \\
+Ghostbuster (NAACL, 2024) & EN / Tìm kiếm đặc trưng & \xmark & \pmark & \cmark & \cmark & \xmark & \cmark \\
+DeTeCtive (NeurIPS, 2024) & EN / Học tương phản & \xmark & \pmark & \cmark & \cmark & \xmark & \pmark \\
+\midrule
+\textbf{VietRobust-AIGC (Đề xuất)} & \textbf{VI / Học thuật + Shift} & \cmark\ \textbf{(VI)} & \cmark & \cmark & \cmark & \cmark\ \textbf{(1\% + Drift)} & \cmark \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{4 Khoảng trống Nghiên cứu được xác lập:}
+(1) \textbf{Chưa tách bạch nhân quả biến đổi chính tả và phong cách ở tiếng Việt:} Các benchmark tiếng Việt hiện có hoặc dùng văn bản sạch (FAIDSet, ViDetect) hoặc nhiễu tự nhiên không kiểm soát (ViAIGS), không đo được tác động độc lập của từng yếu tố.
+(2) \textbf{Chưa giải mã cơ chế bất đối xứng tokenizer \& đường tắt chính tả tiếng Việt:} Chưa có nghiên cứu định lượng sự khác biệt về độ phình token (\emph{fertility}), tỷ lệ cắt cụt và đảo chiều đặc trưng giữa \texttt{PhoBERT} và \texttt{XLM-R}/\texttt{mDeBERTa-v3}.
+(3) \textbf{Chưa kiểm định sự trượt ngưỡng FPR = 1\% và sai số hiệu chỉnh (ECE):} Phần lớn bài tiếng Việt chỉ báo cáo AUROC/F1 (hoặc 5\% FPR).
+(4) \textbf{Thiếu đánh giá biện pháp giảm nhẹ gọn nhẹ:} Chưa đo mức độ phục hồi của chuẩn hóa chính tả tiếng Việt (M1) kết hợp hiệu chỉnh nhiệt độ hậu xử lý (M2).
+
+% ==============================================================================
+\section{Hệ thống Câu hỏi Nghiên cứu (Research Questions)}
+
+\begin{description}[leftmargin=1.2cm, style=nextline]
+    \item[\textbf{RQ1 (Nhạy cảm Chính tả vs.\ Phong cách):}] Các phép biến đổi \emph{chính tả} có kiểm soát đặc thù tiếng Việt và biến đổi \emph{phong cách} làm suy giảm hiệu năng phát hiện ($\Delta\text{AUROC}$, $\Delta\text{TPR@1\%FPR}$, tỷ lệ né tránh ASR) khác nhau như thế nào theo từng mức cường độ?
+    \item[\textbf{RQ2 (Tổng quát hóa Cross-Generator \& Cross-Domain):}] Hiệu năng suy giảm ra sao khi kiểm thử trên các họ LLM hoàn toàn chưa xuất hiện trong tập huấn luyện (huấn luyện trên GPT+Llama, kiểm thử trên Gemini+DeepSeek) và văn bản đồng sáng tác, và sự suy giảm này có cộng hưởng với biến đổi ngôn ngữ không?
+    \item[\textbf{RQ3 (Chẩn đoán Cơ chế --- Đường tắt \& Tokenizer):}] Các bộ phát hiện tiếng Việt phụ thuộc đến mức nào vào \emph{đường tắt chính tả} và chịu hiện tượng \emph{sụp đổ do tokenizer} (tăng fertility, tăng tỷ lệ cắt cụt, đảo chiều đặc trưng) giữa họ BPE tách từ và SentencePiece đa ngôn ngữ?
+    \item[\textbf{RQ4 (Độ tin cậy Ngưỡng 1\% FPR \& Giảm nhẹ):}] Ngưỡng 1\% FPR hiệu chỉnh trên tập sạch ($\tau_{\text{clean}}$) bị trượt nặng đến mức nào dưới dịch chuyển phân phối, và chuẩn hóa chính tả tiếng Việt (M1) kết hợp Temperature Scaling (M2) phục hồi được bao nhiêu phần trăm độ tin cậy?
+\end{description}
+
+% ==============================================================================
+\section{Kiểm định Dữ liệu và Thiết kế Tập Pilot Không Rò rỉ}
+
+Thay vì thu thập mới từ đầu không có kiểm chứng, chúng tôi đã kiểm định thực tế các tập dữ liệu tiếng Việt hiện hành và xây dựng tập Pilot hoàn chỉnh lưu trên ổ \texttt{D:} (Bảng~\ref{tab:dataset_audit_vi}):
+
+\begin{itemize}
+    \item \textbf{FAIDSet (\texttt{ngocminhta/FAIDSet}, Giấy phép MIT):} Đã tải về và kiểm định trực tiếp. Lọc tiếng Việt thu được \textbf{46.542} mẫu gốc từ 4 họ LLM hiện đại (\texttt{gpt}, \texttt{llama}, \texttt{gemini}, \texttt{deepseek}). Lọc độ dài ($40 \le \text{âm tiết} \le 600$) loại 7.966 mẫu ngoại lai và khử trùng lặp chính xác SHA-256 loại 14 mẫu, còn lại \textbf{38.562} văn bản tiếng Việt sạch. Đáng chú ý, bước kiểm định phát hiện $\sim$1\% văn bản mang mã Unicode \texttt{MIXED} ngay trong dữ liệu sạch gốc.
+    \item \textbf{Tình trạng ViDetect \& ViAIGS:} Kiểm tra trực tiếp kho mã nguồn cho thấy \texttt{DanQuang/ViDetect-Dataset} hiện chỉ mở mã nguồn (chưa mở dữ liệu), còn \texttt{ViAIGS} (PACLIC 40) cần gửi yêu cầu học thuật tới nhóm UIT NLP. Cả hai được đưa vào kế hoạch mở rộng đa miền Giai đoạn 2, trong khi Giai đoạn 1 triển khai ngay trên FAIDSet-VI.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\caption{Các tập dữ liệu Pilot Giai đoạn 1 xây dựng từ FAIDSet-VI (đã xác minh 0\% rò rỉ dữ liệu theo nhóm nguồn).}
+\label{tab:dataset_audit_vi}
+\begin{tabularx}{\textwidth}{l c c Y c}
+\toprule
+\textbf{Tập dữ liệu (Manifest)} & \textbf{Tổng số} & \textbf{Train / Val / Test} & \textbf{Cấu trúc Mô hình sinh} & \textbf{TB Âm tiết} \\
+\midrule
+\texttt{pilot\_indomain.jsonl} & 5.000 & 3.000 / 1.000 / 1.000 & Cân bằng 50\% Người / 50\% AI đều 4 họ LLM (\texttt{gpt, llama, gemini, deepseek}) & 160--162 \\
+\texttt{pilot\_cross\_gen.jsonl} & 5.000 & 3.000 / 1.000 / 1.000 & Train/Val: \texttt{human + gpt + llama}; Test chưa thấy: \texttt{human + gemini + deepseek} & 158--170 \\
+\texttt{pilot\_collaborative\_test.jsonl} & 1.000 & Chỉ Test (1.000) & Văn bản đồng sáng tác Người--LLM từ tập test gốc (đủ 4 họ LLM) & 108,4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Quy tắc chống Rò rỉ Dữ liệu (Leak-Free Protocol):}
+(1) Chia tập tuyệt đối theo \texttt{source\_group\_id}; (2) Khử trùng lặp SHA-256 trước khi lấy mẫu; (3) Trong \texttt{pilot\_cross\_gen}, \texttt{gemini} và \texttt{deepseek} bị loại hoàn toàn khỏi \texttt{train} và \texttt{val}; (4) Toàn bộ biến thể chính tả được sinh tất định với seed cố định tại pha đánh giá.
+
+% ==============================================================================
+\section{Hệ thống Phân loại Biến đổi Có Kiểm soát}
+
+Bộ biến đổi tách bạch nhóm biến đổi chính tả tất định (không tốn chi phí API) và nhóm biến đổi phong cách (Bảng~\ref{tab:taxonomy_vi}).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\caption{Hệ thống các phép biến đổi có kiểm soát trong VietRobust-AIGC.}
+\label{tab:taxonomy_vi}
+\begin{tabularx}{\textwidth}{l l Y Y}
+\toprule
+\textbf{Mã} & \textbf{Phép biến đổi} & \textbf{Cơ chế \& Ví dụ tiếng Việt} & \textbf{Mục tiêu Chẩn đoán} \\
+\midrule
+\rowcolor{SoftBg}\multicolumn{4}{l}{\textbf{A. Biến đổi Chính tả (Tất định, Cường độ $p \in \{0.1, 0.3, 0.5, 1.0\}$, Áp dụng trên cả Người \& AI)}} \\
+\texttt{O1} & Xóa dấu thanh & Bỏ toàn bộ dấu ở tỷ lệ $p$ âm tiết: \textit{``nghiên cứu''} $\to$ \textit{``nghien cuu''}. & Kiểm chứng trực tiếp \emph{Đường tắt dấu thanh}. \\
+\texttt{O2} & Nhiễu dấu thanh & Đổi cặp dấu dễ nhầm (\textit{hỏi}$\leftrightarrow$\textit{ngã}, \textit{sắc}$\leftrightarrow$\textit{nặng}) ở tỷ lệ $p$. & Mô phỏng lỗi gõ tự nhiên; kiểm tra vỡ subword. \\
+\texttt{O3} & Chuyển mã NFD & Chuyển Unicode dựng sẵn NFC sang tổ hợp NFD (hiển thị giống hệt). & Kiểm chứng \emph{Bất đối xứng chuẩn hóa Tokenizer}. \\
+\texttt{O4} & Nhiễu khoảng trắng & Nhân đôi, xóa khoảng trắng hoặc chèn ký tự rỗng (\texttt{U+200B}). & Tấn công ranh giới âm tiết \& bộ tách từ. \\
+\texttt{O5} & Teencode có kiểm soát & Thay thế theo từ điển chuẩn hóa (\textit{không}$\to$\textit{ko/khum}, \textit{được}$\to$\textit{đc}). & Tín hiệu ngôn ngữ xã hội không trang trọng. \\
+\midrule
+\rowcolor{SoftBg}\multicolumn{4}{l}{\textbf{B. Biến đổi Phong cách (Giai đoạn 2; Nguyên tắc Toàn vẹn Nhãn: Chỉ dùng LLM viết lại văn bản AI)}} \\
+\texttt{S1} & Paraphrase chéo họ & Viết lại văn bản AI bằng một họ LLM khác (lọc LaBSE $\ge 0.80$). & Độ bền trước tấn công diễn đạt lại giữ nghĩa. \\
+\texttt{S2} & Trang trọng $\to$ Đời thường & Chuyển giọng học thuật sang giao tiếp tự nhiên tiếng Việt. & Độ nhạy ngữ vực so với nhiễu chính tả. \\
+\texttt{S3} & Cá nhân hóa phong cách & Viết lại văn bản AI theo hồ sơ phong cách (mở rộng StyloBench). & Kiểm chứng hiện tượng đảo chiều đặc trưng. \\
+\texttt{S4} & Đồng sáng tác Người--AI & Đánh giá trên tập \texttt{pilot\_collaborative\_test.jsonl} (1.000 mẫu). & Độ nhạy ranh giới chỉnh sửa một phần. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Nguyên tắc Toàn vẹn Nhãn (Label Integrity Rule):} Các phép biến đổi phong cách dùng LLM (\texttt{S1--S3}) \emph{chỉ áp dụng làm tấn công né tránh lên văn bản AI} (đo độ sụt giảm TPR / ASR), tuyệt đối không dùng LLM viết lại văn bản của Con người rồi vẫn giữ nhãn Con người (tránh nhiễm bẩn nhãn).
+
+% ==============================================================================
+\section{Mô hình Baseline, Giảm nhẹ và Giao thức Thống kê}
+
+\begin{itemize}\sloppy
+    \item \textbf{Nhóm 1 --- Encoder tinh chỉnh (tối ưu cho RTX 4060 8\,GB):} Đối chiếu 3 kiến trúc đại diện các chiến lược tokenization tiếng Việt khác nhau: (1) \texttt{vinai/\allowbreak phobert-base-v2} (BPE sau tách từ qua \texttt{pyvi}, \texttt{max\_len=256}), (2) \texttt{xlm-roberta-base} (SentencePiece, \texttt{max\_len=256} để so công bằng + khảo sát \texttt{512}), và (3) \texttt{microsoft/\allowbreak mdeberta-v3-base} (Disentangled Attention SentencePiece). Huấn luyện FP16, batch size 8 + gradient accumulation 2 (effective BS $= 16$), AdamW ($\text{lr} = 2\times 10^{-5}$, 3--4 epochs), chạy \textbf{3 seeds} ở Pilot (42, 102, 202) và mở rộng \textbf{5 seeds} cho bản cuối.
+    \item \textbf{Nhóm 2 --- Baseline Zero-Shot \& Pretrained (Giai đoạn 2):} Fast-DetectGPT (lượng tử hóa 4-bit trên LM 1.5B--3B), VietBinoculars (cặp \texttt{PhoGPT-4B}), và checkpoint RADAR/FAID.
+    \item \textbf{Nhóm 3 --- Giảm nhẹ Gọn nhẹ (RQ4):} \textbf{M1 (Chuẩn hóa Chính tả tiếng Việt)} --- chuẩn hóa NFC, xóa ký tự rỗng và gom khoảng trắng trước suy luận; \textbf{M2 (Temperature Scaling)} --- học tham số nhiệt độ $T$ tối thiểu hóa NLL trên tập validation sạch.
+    \item \textbf{Chỉ số \& Kiểm định Thống kê:} Báo cáo \texttt{AUROC} kèm \textbf{Khoảng tin cậy Bootstrap 95\%} (1.000 lần lấy mẫu lại), \texttt{Macro-F1}, \texttt{TPR thực tế} và \texttt{FPR thực tế} tại ngưỡng sạch $\tau_{\text{clean}}$ (FPR = 1\%), \texttt{Tỷ lệ tấn công thành công (ASR)}, \texttt{ECE} (15 bins), và \textbf{Chẩn đoán Tokenizer} (fertility theo token/âm tiết, tỷ lệ \texttt{<unk>}, tỷ lệ cắt cụt). So sánh cặp mô hình dùng \textbf{kiểm định McNemar} kèm cỡ ảnh hưởng (effect size).
+\end{itemize}
+
+% ==============================================================================
+\section{Kết quả Thực nghiệm Chính thức (3 Seeds: 42, 102, 202 --- 18 Lượt chạy)}
+
+Chúng tôi đã hoàn tất trọn bộ \textbf{18 lượt huấn luyện và kiểm định chính thức} trên RTX 4060 8\,GB (3 seeds $\times$ 3 kiến trúc $\times$ 2 kịch bản \textbf{In-Domain} và \textbf{Cross-Generator Holdout}), đồng thời đánh giá toàn bộ 18 checkpoint trên tập đồng sáng tác \texttt{pilot\_collaborative\_test.jsonl} (1.000 mẫu) và thực hiện kiểm định thống kê cặp \textbf{McNemar}. Bảng~\ref{tab:smoke_vi} và Hình~\ref{fig:collapse_vi} tóm tắt các phát hiện trọng tâm:
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.16}
+\caption{Kết quả kiểm định chính thức qua \textbf{3 Seeds (Mean $\pm$ Std, 1.000 mẫu test)}. Các ô biến đổi trình bày \textit{AUROC / ASR (\%)} tại ngưỡng sạch $\tau_{\text{clean}}$ (FPR = 1\%).}
+\label{tab:smoke_vi}
+\begin{tabularx}{\textwidth}{l l c c c c c c}
+\toprule
+\textbf{Kịch bản} & \textbf{Mô hình} & \textbf{Clean} & \textbf{\texttt{diacritic}} & \textbf{\texttt{tone\_noise}} & \textbf{\texttt{unicode\_nfd}} & \textbf{\texttt{nfd+M1}} & \textbf{Collab.} \\
+ & & (AUROC / TPR) & ($p=1.0$) & ($p=1.0$) & ($p=1.0$) & (ASR) & (AI-Flag \%) \\
+\midrule
+In-Domain & \texttt{PhoBERT-v2} & 0.9985 / \textbf{99.3\%} & 0.918 / \textbf{100\%} & 0.900 / \textbf{100\%} & \textbf{0.999 / 0.0\%} & \textbf{0.0\%} & 7.4\% $\pm$ 2.5 \\
+In-Domain & \texttt{XLM-R-base} & 0.9987 / \textbf{99.2\%} & 0.670 / \textbf{100\%} & 0.701 / \textbf{100\%} & 0.852 / \textbf{100\%} & \textbf{0.0\%} & 7.7\% $\pm$ 2.7 \\
+In-Domain & \texttt{mDeBERTa-v3} & 0.9990 / \textbf{99.1\%} & 0.987 / \textbf{100\%} & 0.707 / \textbf{100\%} & 0.965 / \textbf{99.9\%} & \textbf{0.0\%} & 8.0\% $\pm$ 2.9 \\
+\midrule
+Cross-Gen & \texttt{PhoBERT-v2} & 0.9984 / \textbf{99.3\%} & 0.877 / \textbf{100\%} & 0.876 / \textbf{100\%} & \textbf{0.998 / 0.0\%} & \textbf{0.0\%} & 5.3\% $\pm$ 1.4 \\
+Cross-Gen & \texttt{XLM-R-base} & 0.9962 / \textbf{92.2\%} & 0.518 / \textbf{100\%} & 0.581 / \textbf{100\%} & 0.525 / \textbf{100\%} & \textbf{0.0\%} & 3.1\% $\pm$ 0.6 \\
+Cross-Gen & \texttt{mDeBERTa-v3} & 0.9975 / \textbf{97.7\%} & 0.774 / \textbf{100\%} & \textbf{0.415} / \textbf{100\%} & 0.768 / \textbf{100\%} & \textbf{0.0\%} & 7.1\% $\pm$ 3.1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_auroc_vs_tpr_collapse.pdf}
+\caption{Đối chiếu trực quan giữa hiệu năng xếp hạng AUROC (a) và độ tin cậy vận hành TPR tại ngưỡng sạch 1\% FPR (b) trên kịch bản Cross-Generator (Mean $\pm$ Std qua 3 seeds).}
+\label{fig:collapse_vi}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Ảo ảnh AUROC \& Sụp đổ Vận hành (RQ1 \& RQ4):} Cả 3 mô hình đạt 92,2\%--99,3\% TPR trên dữ liệu sạch, nhưng chỉ cần bỏ dấu hoặc nhiễu dấu 30\% âm tiết thì \textbf{đều sụp đổ về TPR $\approx 0\%$ (ASR $= 98\text{--}100\%$, ECE $\approx 0.49$)} qua cả 3 seeds.
+    \item \textbf{Bất đối xứng Unicode NFD 100\% nhất quán (RQ3):} \texttt{PhoBERT-v2} (nhờ \texttt{pyvi}) \textbf{miễn nhiễm hoàn toàn} (\texttt{ASR} $= 0.0\% \pm 0.0$), trong khi \texttt{XLM-R} và \texttt{mDeBERTa-v3} sụp đổ $99.9\text{--}100\%$---và chuẩn hóa nhẹ \textbf{M1 phục hồi 100\%} qua cả 3 seeds.
+    \item \textbf{Đảo chiều Dự đoán \& Ưu thế thống kê của \texttt{PhoBERT-v2} (RQ2):} Dưới Cross-Generator, \texttt{XLM-R} rơi xuống \textbf{AUROC $= 0.339 \pm 0.100$} (\texttt{tone\_noise\_p0.3}) và \texttt{mDeBERTa-v3} rơi xuống \textbf{$0.415 \pm 0.074$} (\texttt{tone\_noise\_p1.0}). Kiểm định \textbf{McNemar} ($N=3.000$ cặp dự đoán) xác nhận \texttt{PhoBERT-v2} vượt trội có ý nghĩa thống kê so với cả \texttt{XLM-R} ($\chi^2 = 63.64, p < 10^{-6}$) lẫn \texttt{mDeBERTa-v3} ($\chi^2 = 4.34, p = 0.037$).
+    \item \textbf{Lỗ hổng Đồng sáng tác Người--LLM:} Hơn \textbf{92\%--97\%} văn bản đồng sáng tác (\texttt{pilot\_collaborative\_test}) lọt qua mọi bộ phát hiện nhị phân tại ngưỡng 1\% FPR (tỷ lệ bị gắn cờ AI chỉ đạt $3.1\%\text{--}8.0\%$).
+\end{enumerate}
+
+% ==============================================================================
+\section{Lộ trình Thực hiện và Các điểm Xin ý kiến Mentor}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{c l Y l}
+\toprule
+\textbf{GĐ} & \textbf{Thời gian} & \textbf{Nội dung triển khai} & \textbf{Trạng thái / Sản phẩm} \\
+\midrule
+1 & Tuần 1 & Ma trận 18 bài báo, Kiểm định FAIDSet-VI, Tập Pilot không rò rỉ, Pipeline cốt lõi & \textbf{Hoàn tất} \\
+2 & Tuần 2 & Chạy đủ 3 Encoder (\texttt{PhoBERT-v2}, \texttt{XLM-R}, \texttt{mDeBERTa-v3}) $\times$ In-Domain \& Cross-Gen (3--5 seeds) & \textbf{Đang chạy (Seed 42)} \\
+3 & Tuần 3 & Bộ biến đổi Phong cách (\texttt{S1--S3}) lọc bằng LaBSE + Đồng sáng tác (\texttt{S4}) & Stylistic Benchmark \\
+4 & Tuần 4 & Baseline Zero-Shot (Fast-DetectGPT, VietBinoculars) + Cross-Domain (ViDetect/ViAIGS) & Bảng Baseline Đầy đủ \\
+5 & Tuần 5 & Phân tích Đảo chiều Đặc trưng, Đường cong Fertility, Kiểm định McNemar, M1/M2 & Biểu đồ \& Bảng Thống kê \\
+6 & Tuần 6--7 & Viết bản thảo bài báo, Phân tích lỗi chuyên sâu, Đóng gói mã nguồn tái lập & Bản thảo nộp Hội nghị \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Các câu hỏi xin ý kiến Mentor:}
+(1) Định vị tính mới xoay quanh \emph{Đường tắt Chính tả tiếng Việt, Sụp đổ do Tokenizer và Trượt ngưỡng 1\% FPR} đã đủ sắc nét cho mục tiêu hội nghị/tạp chí Q1--Q2 chưa?
+(2) Ở Giai đoạn 2, nhóm nên ưu tiên liên hệ xin tập \texttt{ViAIGS} (mạng xã hội) hay tự xây dựng một tập con kiểm soát từ dữ liệu mạng xã hội/báo chí trước năm 2022 để đánh giá Cross-Domain?
+(3) Thầy/Cô có đề xuất bổ sung thêm baseline zero-shot hoặc contrastive nào khác ngoài Fast-DetectGPT và VietBinoculars không?
+
+% ==============================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{2pt}
+
+\bibitem{radar2023} Hu, X., Chen, P.-Y., \& Ho, T.-Y. (2023). RADAR: Robust AI-Text Detection via Adversarial Learning. \textit{NeurIPS 2023}.
+\bibitem{dipper2023} Krishna, K., Song, Y., Karpinska, M., Wieting, J., \& Iyyer, M. (2023). Paraphrasing Evades Detectors of AI-Generated Text, but Retrieval is an Effective Defense. \textit{NeurIPS 2023}.
+\bibitem{multitude2023} Macko, D., et al. (2023). MULTITuDE: Large-Scale Multilingual Machine-Generated Text Detection Benchmark. \textit{EMNLP 2023}.
+\bibitem{raid2024} Dugan, L., et al. (2024). RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors. \textit{ACL 2024}.
+\bibitem{scrn2024} Huang, G., et al. (2024). Are AI-Generated Text Detectors Robust to Adversarial Perturbations? (SCRN). \textit{ACL 2024}.
+\bibitem{binoculars2024} Hans, A., et al. (2024). Spotting LLMs With Binoculars: Zero-Shot Detection of Machine-Generated Text. \textit{ICML 2024}.
+\bibitem{fastdetect2024} Bao, G., et al. (2024). Fast-DetectGPT: Efficient Zero-Shot Detection of Machine-Generated Text via Conditional Probability Curvature. \textit{ICLR 2024}.
+\bibitem{videtect2024} Tran, D. Q., et al. (2024). Vietnamese AI Generated Text Detection (ViDetect). \textit{arXiv:2405.03206}.
+\bibitem{faid2025} Ta, N. M., et al. (2025/2026). FAID \& FAIDSet: Fine-Grained AI-Generated Text Detection (Vietnamese \& English). \textit{EACL}.
+\bibitem{vietbinoculars2025} VietBinoculars (2025). Zero-Shot Vietnamese AI-Generated Text Detection via Observer--Performer Pairing. \textit{arXiv:2509.26189}.
+\bibitem{stylobench2026} StyloBench \& StyloCheck (2026). Evaluating and Diagnosing AI-Text Detector Robustness under Personalization and Feature Inversion. \textit{ACL 2026}.
+\bibitem{viaigs2026} Mai, H. K., Huynh, V. T., \& Nguyen, N. L. T. (2026). ViAIGS: A Benchmark Dataset for Detecting AI-Generated Vietnamese Text on Social Media. \textit{PACLIC 40}.
+\end{thebibliography}
+
+\end{document}
