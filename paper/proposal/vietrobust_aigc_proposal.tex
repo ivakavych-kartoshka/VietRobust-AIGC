@@ -8,6 +8,7 @@
 
 \usepackage[top=2.1cm, bottom=2.2cm, left=2.2cm, right=2.2cm]{geometry}
 \usepackage{amsmath, amssymb}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{multirow}
@@ -231,37 +232,45 @@ Our benchmark separates deterministic Vietnamese orthographic perturbations from
 \end{itemize}
 
 % ==============================================================================
-\section{Initial Full-Scale Pilot Results (Seed 42 --- 3 Models $\times$ 2 Settings)}
+\section{Full 3-Seed Pilot Results (18 Runs + Collaborative Shift \& McNemar Tests)}
 
-We completed all 6 full-scale pilot runs on RTX 4060 8\,GB (5,000-document manifests, 3 epochs, Seed 42) across \texttt{PhoBERT-base-v2}, \texttt{XLM-R-base}, and \texttt{mDeBERTa-v3-base} under both \textbf{In-Domain} and \textbf{Cross-Generator Holdout} (trained on GPT+Llama, tested on unseen Gemini+DeepSeek). Table~\ref{tab:smoke} summarizes the main findings:
+We completed all \textbf{18 full-scale pilot runs} on RTX 4060 8\,GB (3 seeds: 42, 102, 202 $\times$ 3 architectures $\times$ \textbf{In-Domain} and \textbf{Cross-Generator Holdout}), evaluated all 18 checkpoints on \texttt{pilot\_collaborative\_test.jsonl} (1,000 docs), and ran paired \textbf{McNemar's tests}. Table~\ref{tab:smoke} and Figure~\ref{fig:collapse_en} summarize the core findings:
 
 \begin{table}[ht]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.16}
-\caption{Full-Scale Pilot Audit Results (Seed 42, 1,000 test docs) on RTX 4060 8\,GB. Perturbation cells report \textit{AUROC / ASR (\%)} at the clean 1\% FPR threshold $\tau_{\text{clean}}$.}
+\caption{Full 3-Seed Audit Results (\textbf{Mean $\pm$ Std, 1,000 test docs}). Perturbation cells show \textit{AUROC / ASR (\%)} at the clean 1\% FPR threshold $\tau_{\text{clean}}$.}
 \label{tab:smoke}
 \begin{tabularx}{\textwidth}{l l c c c c c c}
 \toprule
-\textbf{Setting} & \textbf{Model} & \textbf{Clean} & \textbf{\texttt{diacritic\_drop}} & \textbf{\texttt{tone\_noise}} & \textbf{\texttt{unicode\_nfd}} & \textbf{\texttt{nfd + M1}} & \textbf{Fertility} \\
- & & (AUROC / TPR) & ($p=1.0$) & ($p=1.0$) & ($p=1.0$) & (Recovery) & (clean $\to$ tone) \\
+\textbf{Setting} & \textbf{Model} & \textbf{Clean} & \textbf{\texttt{diacritic}} & \textbf{\texttt{tone\_noise}} & \textbf{\texttt{unicode\_nfd}} & \textbf{\texttt{nfd+M1}} & \textbf{Collab.} \\
+ & & (AUROC / TPR) & ($p=1.0$) & ($p=1.0$) & ($p=1.0$) & (ASR) & (AI-Flag \%) \\
 \midrule
-In-Domain & \texttt{PhoBERT-v2} & 0.9981 / \textbf{98.8\%} & 0.900 / \textbf{100\%} & 0.909 / \textbf{100\%} & \textbf{0.998 / 0.0\%} & 0.998 / 0.0\% & 0.89 $\to$ 1.75 \\
-In-Domain & \texttt{XLM-R-base} & 0.9994 / \textbf{99.0\%} & 0.711 / \textbf{100\%} & 0.637 / \textbf{100\%} & \textbf{0.669 / 100\%} & \textbf{0.999 / 0.0\%} & 1.18 $\to$ 2.17 \\
-In-Domain & \texttt{mDeBERTa-v3} & 0.9982 / \textbf{99.0\%} & 0.991 / \textbf{100\%} & 0.809 / \textbf{100\%} & \textbf{0.977 / 100\%} & \textbf{0.998 / 0.0\%} & 2.18 $\to$ 2.53 \\
+In-Domain & \texttt{PhoBERT-v2} & 0.9985 / \textbf{99.3\%} & 0.918 / \textbf{100\%} & 0.900 / \textbf{100\%} & \textbf{0.999 / 0.0\%} & \textbf{0.0\%} & 7.4\% $\pm$ 2.5 \\
+In-Domain & \texttt{XLM-R-base} & 0.9987 / \textbf{99.2\%} & 0.670 / \textbf{100\%} & 0.701 / \textbf{100\%} & 0.852 / \textbf{100\%} & \textbf{0.0\%} & 7.7\% $\pm$ 2.7 \\
+In-Domain & \texttt{mDeBERTa-v3} & 0.9990 / \textbf{99.1\%} & 0.987 / \textbf{100\%} & 0.707 / \textbf{100\%} & 0.965 / \textbf{99.9\%} & \textbf{0.0\%} & 8.0\% $\pm$ 2.9 \\
 \midrule
-Cross-Gen & \texttt{PhoBERT-v2} & 0.9991 / \textbf{99.2\%} & 0.928 / \textbf{100\%} & 0.875 / \textbf{100\%} & \textbf{0.999 / 0.0\%} & 0.999 / 0.0\% & 0.87 $\to$ 1.73 \\
-Cross-Gen & \texttt{XLM-R-base} & 0.9989 / \textbf{95.6\%} & \textbf{0.330} / \textbf{100\%} & 0.723 / \textbf{100\%} & \textbf{0.709 / 100\%} & \textbf{0.999 / 0.0\%} & 1.17 $\to$ 2.16 \\
-Cross-Gen & \texttt{mDeBERTa-v3} & 0.9965 / \textbf{95.2\%} & 0.857 / \textbf{100\%} & \textbf{0.519} / \textbf{100\%} & \textbf{0.828 / 100\%} & \textbf{0.997 / 0.0\%} & 2.19 $\to$ 2.52 \\
+Cross-Gen & \texttt{PhoBERT-v2} & 0.9984 / \textbf{99.3\%} & 0.877 / \textbf{100\%} & 0.876 / \textbf{100\%} & \textbf{0.998 / 0.0\%} & \textbf{0.0\%} & 5.3\% $\pm$ 1.4 \\
+Cross-Gen & \texttt{XLM-R-base} & 0.9962 / \textbf{92.2\%} & 0.518 / \textbf{100\%} & 0.581 / \textbf{100\%} & 0.525 / \textbf{100\%} & \textbf{0.0\%} & 3.1\% $\pm$ 0.6 \\
+Cross-Gen & \texttt{mDeBERTa-v3} & 0.9975 / \textbf{97.7\%} & 0.774 / \textbf{100\%} & \textbf{0.415} / \textbf{100\%} & 0.768 / \textbf{100\%} & \textbf{0.0\%} & 7.1\% $\pm$ 3.1 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_auroc_vs_tpr_collapse.pdf}
+\caption{Ranking AUROC (a) vs.\ Operational TPR at the clean 1\% FPR threshold (b) under Cross-Generator shifts (Mean $\pm$ Std across 3 seeds).}
+\label{fig:collapse_en}
+\end{figure}
+
 \begin{enumerate}
-    \item \textbf{Clean Ceiling Illusion vs.\ Operational Collapse (RQ1 \& RQ4):} On clean text, all three encoders reach 95.2\%--99.2\% TPR at 1\% FPR. Yet removing or perturbing just 30\% of diacritics collapses \textbf{all three models to TPR $= 0\%$ (100\% ASR, ECE surging from $0.016 \to 0.499$)}, even while AUROC stays at $0.98\text{--}0.99$ for \texttt{PhoBERT} and \texttt{mDeBERTa}.
-    \item \textbf{Counterintuitive Unicode NFD Asymmetry (RQ3):} \texttt{PhoBERT-v2} (via \texttt{pyvi}'s internal Unicode normalization) is \textbf{100\% immune to \texttt{unicode\_nfd}} (\texttt{ASR} $= 0\%$), whereas both \texttt{XLM-R} and \texttt{mDeBERTa-v3} suffer \textbf{100\% ASR} on visually identical NFD text---and lightweight \textbf{M1 canonicalization recovers 100\%} of clean performance.
-    \item \textbf{Prediction Inversion (AUROC $< 0.50$) under Cross-Generator Shift (RQ2):} On unseen generators (\texttt{Gemini + DeepSeek}), \texttt{XLM-R-base} drops to \textbf{AUROC $= 0.3303$} under \texttt{diacritic\_drop} (worse than random!) and \texttt{mDeBERTa-v3} falls to \textbf{0.5191} under \texttt{tone\_noise}. \texttt{PhoBERT-v2} preserves ranking best with the lowest fertility ($0.87$ vs.\ $2.18$ tok/syl).
+    \item \textbf{Clean Ceiling Illusion vs.\ Operational Collapse (RQ1 \& RQ4):} All models reach 92.2\%--99.3\% clean TPR at 1\% FPR, yet 30\% diacritic/tone noise collapses \textbf{all models to $\approx 0\%$ TPR (98--100\% ASR, ECE $\approx 0.49$)} consistently across all 3 seeds.
+    \item \textbf{Consistent Unicode NFD Asymmetry (RQ3):} \texttt{PhoBERT-v2} (via \texttt{pyvi}) achieves \textbf{0.0\% $\pm$ 0.0 ASR}, whereas \texttt{XLM-R} and \texttt{mDeBERTa-v3} collapse to 99.9--100\% ASR---and \textbf{M1 canonicalization recovers 100\%} across all 3 seeds.
+    \item \textbf{Prediction Inversion \& Statistically Significant Advantage of \texttt{PhoBERT-v2} (RQ2):} Under Cross-Generator shift, \texttt{XLM-R} drops to \textbf{AUROC $= 0.339 \pm 0.100$} (\texttt{tone\_noise\_p0.3}) and \texttt{mDeBERTa-v3} drops to \textbf{$0.415 \pm 0.074$} (\texttt{tone\_noise\_p1.0}). Pooled \textbf{McNemar's tests} ($N=3,000$) confirm \texttt{PhoBERT-v2} significantly outperforms both \texttt{XLM-R} ($\chi^2 = 63.64, p < 10^{-6}$) and \texttt{mDeBERTa-v3} ($\chi^2 = 4.34, p = 0.037$).
+    \item \textbf{Human--LLM Collaborative Blind Spot:} Over \textbf{92\%--97\%} of collaborative documents evade binary detectors at the 1\% FPR operating point (AI-flag rates of only $3.1\%\text{--}8.0\%$).
 \end{enumerate}
 
 % ==============================================================================

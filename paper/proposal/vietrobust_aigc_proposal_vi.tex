@@ -8,6 +8,7 @@
 
 \usepackage[top=2.1cm, bottom=2.2cm, left=2.2cm, right=2.2cm]{geometry}
 \usepackage{amsmath, amssymb}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{multirow}
@@ -237,37 +238,45 @@ Bộ biến đổi tách bạch nhóm biến đổi chính tả tất định (k
 \end{itemize}
 
 % ==============================================================================
-\section{Kết quả Thực nghiệm Chính thức Bước đầu (Seed 42 --- 3 Mô hình $\times$ 2 Kịch bản)}
+\section{Kết quả Thực nghiệm Chính thức (3 Seeds: 42, 102, 202 --- 18 Lượt chạy)}
 
-Chúng tôi đã hoàn tất trọn bộ 6 lượt huấn luyện và kiểm định chính thức trên RTX 4060 8\,GB (tập Pilot đầy đủ 5.000 mẫu, 3 epochs, Seed 42) cho cả 3 kiến trúc (\texttt{PhoBERT-base-v2}, \texttt{XLM-R-base}, \texttt{mDeBERTa-v3-base}) trên hai kịch bản \textbf{In-Domain} và \textbf{Cross-Generator Holdout} (huấn luyện trên GPT+Llama, kiểm thử trên Gemini+DeepSeek chưa thấy). Bảng~\ref{tab:smoke_vi} tóm tắt các kết quả trọng tâm:
+Chúng tôi đã hoàn tất trọn bộ \textbf{18 lượt huấn luyện và kiểm định chính thức} trên RTX 4060 8\,GB (3 seeds $\times$ 3 kiến trúc $\times$ 2 kịch bản \textbf{In-Domain} và \textbf{Cross-Generator Holdout}), đồng thời đánh giá toàn bộ 18 checkpoint trên tập đồng sáng tác \texttt{pilot\_collaborative\_test.jsonl} (1.000 mẫu) và thực hiện kiểm định thống kê cặp \textbf{McNemar}. Bảng~\ref{tab:smoke_vi} và Hình~\ref{fig:collapse_vi} tóm tắt các phát hiện trọng tâm:
 
 \begin{table}[ht]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.16}
-\caption{Kết quả kiểm định chính thức (Seed 42, 1.000 mẫu test) của 3 kiến trúc trên RTX 4060 8\,GB. Các ô dạng \textit{AUROC / ASR (\%)} đo lường tại ngưỡng sạch $\tau_{\text{clean}}$ (FPR = 1\%).}
+\caption{Kết quả kiểm định chính thức qua \textbf{3 Seeds (Mean $\pm$ Std, 1.000 mẫu test)}. Các ô biến đổi trình bày \textit{AUROC / ASR (\%)} tại ngưỡng sạch $\tau_{\text{clean}}$ (FPR = 1\%).}
 \label{tab:smoke_vi}
 \begin{tabularx}{\textwidth}{l l c c c c c c}
 \toprule
-\textbf{Kịch bản} & \textbf{Mô hình} & \textbf{Clean} & \textbf{\texttt{diacritic\_drop}} & \textbf{\texttt{tone\_noise}} & \textbf{\texttt{unicode\_nfd}} & \textbf{\texttt{nfd + M1}} & \textbf{Fertility} \\
- & & (AUROC / TPR) & ($p=1.0$) & ($p=1.0$) & ($p=1.0$) & (Phục hồi) & (sạch $\to$ dấu) \\
+\textbf{Kịch bản} & \textbf{Mô hình} & \textbf{Clean} & \textbf{\texttt{diacritic}} & \textbf{\texttt{tone\_noise}} & \textbf{\texttt{unicode\_nfd}} & \textbf{\texttt{nfd+M1}} & \textbf{Collab.} \\
+ & & (AUROC / TPR) & ($p=1.0$) & ($p=1.0$) & ($p=1.0$) & (ASR) & (AI-Flag \%) \\
 \midrule
-In-Domain & \texttt{PhoBERT-v2} & 0.9981 / \textbf{98.8\%} & 0.900 / \textbf{100\%} & 0.909 / \textbf{100\%} & \textbf{0.998 / 0.0\%} & 0.998 / 0.0\% & 0.89 $\to$ 1.75 \\
-In-Domain & \texttt{XLM-R-base} & 0.9994 / \textbf{99.0\%} & 0.711 / \textbf{100\%} & 0.637 / \textbf{100\%} & \textbf{0.669 / 100\%} & \textbf{0.999 / 0.0\%} & 1.18 $\to$ 2.17 \\
-In-Domain & \texttt{mDeBERTa-v3} & 0.9982 / \textbf{99.0\%} & 0.991 / \textbf{100\%} & 0.809 / \textbf{100\%} & \textbf{0.977 / 100\%} & \textbf{0.998 / 0.0\%} & 2.18 $\to$ 2.53 \\
+In-Domain & \texttt{PhoBERT-v2} & 0.9985 / \textbf{99.3\%} & 0.918 / \textbf{100\%} & 0.900 / \textbf{100\%} & \textbf{0.999 / 0.0\%} & \textbf{0.0\%} & 7.4\% $\pm$ 2.5 \\
+In-Domain & \texttt{XLM-R-base} & 0.9987 / \textbf{99.2\%} & 0.670 / \textbf{100\%} & 0.701 / \textbf{100\%} & 0.852 / \textbf{100\%} & \textbf{0.0\%} & 7.7\% $\pm$ 2.7 \\
+In-Domain & \texttt{mDeBERTa-v3} & 0.9990 / \textbf{99.1\%} & 0.987 / \textbf{100\%} & 0.707 / \textbf{100\%} & 0.965 / \textbf{99.9\%} & \textbf{0.0\%} & 8.0\% $\pm$ 2.9 \\
 \midrule
-Cross-Gen & \texttt{PhoBERT-v2} & 0.9991 / \textbf{99.2\%} & 0.928 / \textbf{100\%} & 0.875 / \textbf{100\%} & \textbf{0.999 / 0.0\%} & 0.999 / 0.0\% & 0.87 $\to$ 1.73 \\
-Cross-Gen & \texttt{XLM-R-base} & 0.9989 / \textbf{95.6\%} & \textbf{0.330} / \textbf{100\%} & 0.723 / \textbf{100\%} & \textbf{0.709 / 100\%} & \textbf{0.999 / 0.0\%} & 1.17 $\to$ 2.16 \\
-Cross-Gen & \texttt{mDeBERTa-v3} & 0.9965 / \textbf{95.2\%} & 0.857 / \textbf{100\%} & \textbf{0.519} / \textbf{100\%} & \textbf{0.828 / 100\%} & \textbf{0.997 / 0.0\%} & 2.19 $\to$ 2.52 \\
+Cross-Gen & \texttt{PhoBERT-v2} & 0.9984 / \textbf{99.3\%} & 0.877 / \textbf{100\%} & 0.876 / \textbf{100\%} & \textbf{0.998 / 0.0\%} & \textbf{0.0\%} & 5.3\% $\pm$ 1.4 \\
+Cross-Gen & \texttt{XLM-R-base} & 0.9962 / \textbf{92.2\%} & 0.518 / \textbf{100\%} & 0.581 / \textbf{100\%} & 0.525 / \textbf{100\%} & \textbf{0.0\%} & 3.1\% $\pm$ 0.6 \\
+Cross-Gen & \texttt{mDeBERTa-v3} & 0.9975 / \textbf{97.7\%} & 0.774 / \textbf{100\%} & \textbf{0.415} / \textbf{100\%} & 0.768 / \textbf{100\%} & \textbf{0.0\%} & 7.1\% $\pm$ 3.1 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_auroc_vs_tpr_collapse.pdf}
+\caption{Đối chiếu trực quan giữa hiệu năng xếp hạng AUROC (a) và độ tin cậy vận hành TPR tại ngưỡng sạch 1\% FPR (b) trên kịch bản Cross-Generator (Mean $\pm$ Std qua 3 seeds).}
+\label{fig:collapse_vi}
+\end{figure}
+
 \begin{enumerate}
-    \item \textbf{Ảo ảnh AUROC \& Sụp đổ Vận hành Toàn diện (RQ1 \& RQ4):} Trên dữ liệu sạch, cả 3 mô hình đạt 95,2\%--99,2\% TPR tại ngưỡng 1\% FPR. Tuy nhiên, chỉ cần bỏ dấu hoặc nhiễu dấu 30\% âm tiết, \textbf{cả 3 mô hình đều sụp đổ về TPR $= 0\%$ (ASR $= 100\%$, ECE vọt từ $0.016 \to 0.499$)}, dù AUROC của \texttt{PhoBERT} và \texttt{mDeBERTa} vẫn đạt $0.98\text{--}0.99$.
-    \item \textbf{Bất đối xứng Unicode NFD phản trực giác (RQ3):} \texttt{PhoBERT-v2} (qua bộ tách từ \texttt{pyvi} có chuẩn hóa Unicode nội tại) \textbf{miễn nhiễm 100\% với \texttt{unicode\_nfd}} (\texttt{ASR} $= 0\%$). Ngược lại, cả \texttt{XLM-R} và \texttt{mDeBERTa-v3} \textbf{sụp đổ 100\%} trước phép đổi mã vô hình này---và biện pháp chuẩn hóa nhẹ \textbf{M1 phục hồi đúng 100\% hiệu năng gốc} cho cả hai.
-    \item \textbf{Đảo chiều Dự đoán (Prediction Inversion, AUROC $< 0.50$) dưới Cross-Generator Shift (RQ2):} Khi kiểm thử trên mô hình sinh chưa thấy (\texttt{Gemini + DeepSeek}), \texttt{XLM-R-base} rơi xuống \textbf{AUROC $= 0.3303$} dưới \texttt{diacritic\_drop} (tệ hơn đoán ngẫu nhiên!) và \texttt{mDeBERTa-v3} rơi về \textbf{0.5191} dưới \texttt{tone\_noise}. \texttt{PhoBERT-v2} giữ thứ hạng ổn định nhất nhờ fertility thấp nhất ($0.87$ so với $2.18$ token/âm tiết).
+    \item \textbf{Ảo ảnh AUROC \& Sụp đổ Vận hành (RQ1 \& RQ4):} Cả 3 mô hình đạt 92,2\%--99,3\% TPR trên dữ liệu sạch, nhưng chỉ cần bỏ dấu hoặc nhiễu dấu 30\% âm tiết thì \textbf{đều sụp đổ về TPR $\approx 0\%$ (ASR $= 98\text{--}100\%$, ECE $\approx 0.49$)} qua cả 3 seeds.
+    \item \textbf{Bất đối xứng Unicode NFD 100\% nhất quán (RQ3):} \texttt{PhoBERT-v2} (nhờ \texttt{pyvi}) \textbf{miễn nhiễm hoàn toàn} (\texttt{ASR} $= 0.0\% \pm 0.0$), trong khi \texttt{XLM-R} và \texttt{mDeBERTa-v3} sụp đổ $99.9\text{--}100\%$---và chuẩn hóa nhẹ \textbf{M1 phục hồi 100\%} qua cả 3 seeds.
+    \item \textbf{Đảo chiều Dự đoán \& Ưu thế thống kê của \texttt{PhoBERT-v2} (RQ2):} Dưới Cross-Generator, \texttt{XLM-R} rơi xuống \textbf{AUROC $= 0.339 \pm 0.100$} (\texttt{tone\_noise\_p0.3}) và \texttt{mDeBERTa-v3} rơi xuống \textbf{$0.415 \pm 0.074$} (\texttt{tone\_noise\_p1.0}). Kiểm định \textbf{McNemar} ($N=3.000$ cặp dự đoán) xác nhận \texttt{PhoBERT-v2} vượt trội có ý nghĩa thống kê so với cả \texttt{XLM-R} ($\chi^2 = 63.64, p < 10^{-6}$) lẫn \texttt{mDeBERTa-v3} ($\chi^2 = 4.34, p = 0.037$).
+    \item \textbf{Lỗ hổng Đồng sáng tác Người--LLM:} Hơn \textbf{92\%--97\%} văn bản đồng sáng tác (\texttt{pilot\_collaborative\_test}) lọt qua mọi bộ phát hiện nhị phân tại ngưỡng 1\% FPR (tỷ lệ bị gắn cờ AI chỉ đạt $3.1\%\text{--}8.0\%$).
 \end{enumerate}
 
 % ==============================================================================
