@@ -1,0 +1,367 @@
+% Springer LNNS / LNCS Official Formatting (llncs.cls)
+% Compile with XeLaTeX for exact Vietnamese diacritic examples.
+\documentclass[runningheads]{llncs}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.84]
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\sloppy
+
+\title{VietRobust-AIGC: A Controlled Robustness and Calibration Audit of Vietnamese AI-Generated Text Detection under Orthographic, Cross-Generator, and Collaborative Shifts}
+\titlerunning{VietRobust-AIGC: Robustness Audit of Vietnamese AIGC Detection}
+
+\author{First Author\inst{1}\orcidID{0000-0000-0000-0000} \and
+Second Author\inst{1}\orcidID{0000-0000-0000-0000}}
+\authorrunning{F. Author et al.}
+
+\institute{Faculty of Information Technology, University Name, Vietnam\\
+\email{\{author1,author2\}@university.edu.vn}\\
+\url{https://github.com/ivakavych-kartoshka/VietRobust-AIGC}}
+
+\maketitle
+
+\begin{abstract}
+Supervised Vietnamese AI-generated content (AIGC) detectors routinely achieve near-ceiling ranking scores ($\text{AUROC} > 0.99$) on clean benchmarks, yet their operational reliability under realistic surface perturbations and distribution shifts remains largely unaudited. We introduce \textbf{VietRobust-AIGC}, the first controlled robustness and calibration audit tailored to Vietnamese---a tonal, syllable-spaced, diacritic-rich language. Our framework evaluates five deterministic Vietnamese orthographic transformations (diacritic removal, tone perturbation, Unicode NFD decomposition, syllable spacing noise, and controlled teencode), cross-generator holdouts (trained on GPT+Llama, tested on unseen Gemini+DeepSeek), and human--LLM collaborative texts. Across 18 fine-tuned checkpoints (3 seeds $\times$ 3 architectures contrasting word-segmented BPE \texttt{PhoBERT-v2} against multilingual SentencePiece \texttt{XLM-R} and \texttt{mDeBERTa-v3}), we uncover four key phenomena:
+(1) \textbf{Clean Ceiling Illusion:} while clean TPR at a 1\% FPR operating threshold reaches $92.2\text{--}99.3\%$, perturbing just 30\% of diacritics or tones collapses \emph{all} models to $\approx 0\%$ TPR ($98\text{--}100\%$ Attack Success Rate, $\text{ECE} \approx 0.49$) even when AUROC stays above $0.98$;
+(2) \textbf{Counterintuitive Unicode NFD Asymmetry:} \texttt{PhoBERT-v2} (via \texttt{pyvi}'s internal normalization) is 100\% immune to visually identical NFD text ($0.0\%$ ASR), whereas \texttt{XLM-R} and \texttt{mDeBERTa-v3} suffer $99.9\text{--}100\%$ ASR---fully recovered ($0.0\%$ ASR) by lightweight canonicalization;
+(3) \textbf{Cross-Generator Prediction Inversion:} under unseen generators plus tone noise, \texttt{XLM-R} and \texttt{mDeBERTa-v3} invert below random guessing ($\text{AUROC} = 0.339 \pm 0.100$ and $0.415 \pm 0.074$), while pooled McNemar tests ($N=3,000$) confirm \texttt{PhoBERT-v2} significantly outperforms both ($p < 10^{-6}$ and $p = 0.037$); and
+(4) \textbf{Collaborative Blind Spot:} $92\text{--}97\%$ of human--LLM collaborative texts evade binary detectors at 1\% FPR.
+
+\keywords{Vietnamese NLP \and AI-Generated Text Detection \and Adversarial Robustness \and Calibration \and Tokenization \and Low-Resource Languages.}
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction}
+
+The rapid proliferation of Large Language Models (LLMs) capable of fluent Vietnamese generation---including GPT-4o, Gemini, Llama-3, and DeepSeek---has created urgent demand for reliable Vietnamese AI-generated content (AIGC) detectors in academic integrity screening and content moderation. Recent Vietnamese datasets such as ViDetect~\cite{videtect2024}, FAIDSet~\cite{faid2025}, and ViAIGS~\cite{viaigs2026}, alongside zero-shot frameworks like VietBinoculars~\cite{vietbinoculars2025}, report near-ceiling classification performance ($\text{AUROC} > 0.99$) on clean in-distribution test splits.
+
+However, high AUROC on clean benchmarks conceals two severe vulnerabilities in real-world Vietnamese deployment:
+First, \textbf{Vietnamese exhibits orthographic and tokenization dynamics absent in English.} As a tonal, isolating language, Vietnamese separates \emph{syllables} with whitespace and encodes both vowel quality and lexical tone via dense diacritics (e.g., \textit{a, á, à, ả, ạ, â, ấ, ă, ắ}). Modern LLMs almost invariably generate clean, NFC-normalized, fully accented Vietnamese, creating a strong \emph{orthographic shortcut} (``clean orthography $\Rightarrow$ AI; missing diacritics or typing noise $\Rightarrow$ Human''). Moreover, Vietnamese detectors span two distinct tokenization paradigms---word-segmented BPE (\texttt{PhoBERT}~\cite{phobert2020} via \texttt{pyvi}/\texttt{VnCoreNLP}) versus multilingual SentencePiece (\texttt{XLM-R}, \texttt{mDeBERTa-v3})---whose failure behaviors under Vietnamese surface noise remain unquantified.
+
+Second, \textbf{deployment requires strict False Positive Rate (FPR) control.} Falsely flagging human authors incurs high academic and reputational costs; operational systems therefore calibrate a fixed decision threshold $\tau_{\text{clean}}$ on clean validation data to enforce $\text{FPR} \le 1\%$~\cite{dipper2023,binoculars2024}. Under covariate shifts, ranking (AUROC) may remain high while output probabilities shift systematically downward, causing total failure at $\tau_{\text{clean}}$.
+
+We address these gaps through \textbf{VietRobust-AIGC}, structured around four research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Orthographic Sensitivity):} How do controlled Vietnamese orthographic perturbations differentially degrade ranking (AUROC) versus operational reliability (TPR at $\tau_{\text{clean}}$, ASR, ECE) across intensities?
+    \item \textbf{RQ2 (Cross-Generator Generalization):} How well do detectors generalize to unseen LLM families (trained on GPT+Llama, tested on Gemini+DeepSeek), and how do unseen generators compound with orthographic shifts?
+    \item \textbf{RQ3 (Mechanistic Diagnosis):} To what extent do detectors exhibit \emph{tokenizer-induced collapse} (fertility explosion) and \emph{Unicode normalization asymmetry} across word-segmented BPE versus SentencePiece?
+    \item \textbf{RQ4 (Calibration, Mitigation, and Collaborative Shift):} How much 1\% FPR reliability can lightweight canonicalization (M1) and temperature scaling (M2) recover, and how do binary detectors behave on human--LLM collaborative texts?
+\end{itemize}
+
+% ==============================================================================
+\section{Related Work}
+
+\textbf{Vietnamese AIGC Detection.}
+ViDetect~\cite{videtect2024} introduced 6,800 Vietnamese essays benchmarking PhoBERT, ViT5, BARTpho, and mDeBERTa-v3. FAID/FAIDSet~\cite{faid2025} scaled to $\sim$83k Vietnamese and English academic documents (theses and abstracts) across GPT, Gemini, Llama, and DeepSeek, proposing multi-level contrastive learning for human/AI/collaborative classification. VietBinoculars~\cite{vietbinoculars2025} adapted observer--performer zero-shot detection using \texttt{PhoGPT-4B}, while ViAIGS~\cite{viaigs2026} built a 24,593-sample Vietnamese social media benchmark (evaluated at 5\% FPR). None of these works conduct \emph{controlled, single-factor orthographic counterfactual audits} or diagnose 1\% FPR threshold drift and tokenizer fertility collapse.
+
+\noindent\textbf{Adversarial Robustness and Multilingual Benchmarks.}
+In English, DIPPER~\cite{dipper2023} demonstrated severe TPR collapse at 1\% FPR under paraphrasing. RADAR~\cite{radar2023} and OUTFOX~\cite{outfox2024} introduced adversarial training against paraphrasing, while SCRN~\cite{scrn2024} proposed Siamese calibrated reconstruction against character/word perturbations. RAID~\cite{raid2024} benchmarked 12 English adversarial attacks across 6M+ texts, and StyloBench/StyloCheck~\cite{stylobench2026} exposed the \emph{feature-inversion trap} under personalized rewriting. Multilingual testbeds such as MULTITuDE~\cite{multitude2023} and M4GT-Bench~\cite{m4gt2024} omit Vietnamese and do not model tonal/diacritic or syllable-boundary attacks. Zero-shot detectors---DetectGPT~\cite{detectgpt2023}, Fast-DetectGPT~\cite{fastdetect2024}, Binoculars~\cite{binoculars2024}---and representation approaches---Ghostbuster~\cite{ghostbuster2024}, DeTeCtive~\cite{detective2024}, MAGE~\cite{mage2024}---further motivate systematic OOD auditing in low-resource languages.
+
+% ==============================================================================
+\section{The VietRobust-AIGC Audit Framework}
+
+Fig.~\ref{fig:arch} presents the end-to-end architecture of \textbf{VietRobust-AIGC}, organized into four modular stages: (1) leak-free corpus curation and source-group splitting, (2) deterministic Vietnamese orthographic perturbations (\texttt{O1--O5}) and pre-inference canonicalization (\texttt{M1}), (3) dual-paradigm encoder evaluation with tokenizer fertility probing, and (4) clean 1\% FPR calibration, post-hoc temperature scaling (\texttt{M2}), and multi-seed statistical validation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig0_architecture.pdf}
+\caption{Overall architecture of the \textbf{VietRobust-AIGC} controlled robustness and calibration audit framework across four modular stages, including the direct evaluation path for 1,000 Human--LLM collaborative documents.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Dataset Audit and Leak-Free Splits}
+Direct repository inspection confirmed that \texttt{ViDetect} currently releases code without data and \texttt{ViAIGS} requires institutional request. In contrast, \textbf{FAIDSet} (\texttt{ngocminhta/FAIDSet}, MIT License) provides full public access across four modern LLM families (\texttt{gpt}, \texttt{llama}, \texttt{gemini}, \texttt{deepseek}). Since FAIDSet lacks an explicit language field, we filter Vietnamese documents via a strict diacritic detector ($\ge 8$ Vietnamese-specific accented characters), yielding $46,542$ raw Vietnamese records. We then apply: (i) length control ($40 \le \text{syllables} \le 600$, removing $7,966$ outliers), (ii) SHA-256 exact deduplication after NFC/whitespace normalization (removing $14$ duplicates), and (iii) strict \texttt{source\_group\_id} isolation across official \texttt{train}/\texttt{val}/\texttt{test} splits, programmatically verified for zero leakage. Notably, $\sim$1\% of clean records already contained \texttt{MIXED} Unicode forms. Table~\ref{tab:manifests} summarizes the three pilot manifests.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Verified leak-free pilot manifests built from FAIDSet-VI ($38,562$ audited Vietnamese documents).}
+\label{tab:manifests}
+\begin{tabularx}{\textwidth}{l c Y c}
+\toprule
+\textbf{Manifest} & \textbf{Split (Tr/Va/Te)} & \textbf{Generator Composition} & \textbf{Mean Syl.} \\
+\midrule
+\texttt{pilot\_indomain} & 3,000 / 1,000 / 1,000 & 50\% Human / 50\% AI balanced across \texttt{gpt, llama, gemini, deepseek} & 160--162 \\
+\texttt{pilot\_cross\_gen} & 3,000 / 1,000 / 1,000 & Tr/Va: \texttt{human + gpt + llama}; Unseen Te: \texttt{human + gemini + deepseek} & 158--170 \\
+\texttt{pilot\_collab} & 0 / 0 / 1,000 & Official test human--LLM collaborative texts across all 4 LLMs & 108.4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Controlled Vietnamese Orthographic Suite (O1--O5) and Mitigation M1}
+To isolate causal effects without API stochasticity or label contamination, we design five deterministic orthographic transformations parameterized by intensity $p \in [0, 1]$ and fixed per-document seeds, applied identically to Human and AI test texts (Table~\ref{tab:transforms}).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Controlled Vietnamese orthographic transformations (\texttt{O1--O5}) and pre-inference canonicalization (\texttt{M1}).}
+\label{tab:transforms}
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\textbf{ID} & \textbf{Transform} & \textbf{Vietnamese Mechanism \& Example} \\
+\midrule
+\texttt{O1} & \texttt{diacritic\_drop} & Strip all tone/vowel marks on fraction $p$ of accented tokens: \textit{``nghiên cứu''} $\to$ \textit{``nghien cuu''}. \\
+\texttt{O2} & \texttt{tone\_noise} & Swap confusable tone pairs (\textit{hỏi}$\leftrightarrow$\textit{ngã}, \textit{sắc}$\leftrightarrow$\textit{nặng}, \textit{huyền}$\leftrightarrow$\textit{ngang}) on fraction $p$. \\
+\texttt{O3} & \texttt{unicode\_nfd} & Decompose precomposed NFC into combining-mark NFD (visually identical on screen). \\
+\texttt{O4} & \texttt{spacing\_noise} & Perturb inter-syllable spaces (double space, syllable merge, or zero-width \texttt{U+200B}) at rate $p$. \\
+\texttt{O5} & \texttt{teencode} & Controlled 30-entry lexicon (\textit{không}$\to$\textit{ko/khum}, \textit{được}$\to$\textit{đc}, \textit{người}$\to$\textit{ng}) at rate $p$. \\
+\midrule
+\texttt{M1} & \texttt{canonicalize} & NFC normalization, zero-width stripping (\texttt{U+200B}/\texttt{FEFF}), and whitespace collapse. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Operational Calibration and Statistical Protocol}
+Let $z(x) = \ell_1(x) - \ell_0(x)$ be the AI-vs-Human logit difference and $p(x) = \sigma(z(x))$ the raw AI probability.
+\begin{enumerate}
+    \item \textbf{Frozen 1\% FPR Calibration:} On clean validation data, we compute the lowest threshold $\tau_{\text{clean}}$ achieving $\text{FPR}(\tau_{\text{clean}}) \le 0.01$. Across all shifted test conditions, we freeze $\tau_{\text{clean}}$ and report \textbf{Realized TPR}, \textbf{Realized FPR}, and \textbf{Attack Success Rate (ASR)} (fraction of clean-detected AI documents flipping below $\tau_{\text{clean}}$).
+    \item \textbf{Temperature Scaling (M2):} We fit $T^* = \arg\min_{T>0} \mathrm{NLL}(\sigma(z/T), y)$ on clean validation logits and report 15-bin Expected Calibration Error (\textbf{ECE}) before and after scaling.
+    \item \textbf{Tokenizer Diagnostics (RQ3):} We measure \textbf{fertility} (content tokens per Vietnamese syllable), \texttt{<unk>} rate, and truncation rate ($>256$ tokens).
+    \item \textbf{Statistical Validation:} All models run across 3 seeds ($42, 102, 202$, reported as $\text{Mean} \pm \text{Std}$). Pairwise differences at $\tau_{\text{clean}}$ are assessed via continuity-corrected \textbf{McNemar's test} pooled across seeds ($N=3,000$).
+\end{enumerate}
+
+% ==============================================================================
+\section{Experimental Setup}
+
+We contrast three pretrained encoders spanning Vietnamese tokenization families:
+(1) \textbf{\texttt{vinai/phobert-base-v2}} (135M params): monolingual Vietnamese RoBERTa with word-segmented BPE via \texttt{pyvi.ViTokenizer};
+(2) \textbf{\texttt{xlm-roberta-base}} (278M params): multilingual SentencePiece encoder; and
+(3) \textbf{\texttt{microsoft/mdeberta-v3-base}} (278M params): multilingual DeBERTa-v3 with disentangled attention and SentencePiece.
+All 18 training runs (3 seeds $\times$ 3 models $\times$ 2 settings) use \texttt{max\_len=256} for fair parity on a single NVIDIA RTX 4060 GPU (8\,GB VRAM), FP16 mixed precision, batch size 8 with gradient accumulation 2 (effective BS $=16$), AdamW ($\text{lr}=2\times 10^{-5}$, weight decay 0.01, 10\% linear warmup), and 3 epochs. Best checkpoints are chosen strictly by clean validation AUROC. Orthographic audits run at $p \in \{0.3, 1.0\}$ (and $p=1.0$ for \texttt{unicode\_nfd}).
+
+% ==============================================================================
+\section{Results and Mechanistic Analysis}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Main 3-Seed Audit Results (\textbf{Mean $\pm$ Std} across seeds 42, 102, 202; $N=1,000$ test docs). Realized TPR and ASR are measured at the frozen clean 1\% FPR threshold $\tau_{\text{clean}}$. Bold highlights total collapse ($\text{ASR} \ge 98\%$), prediction inversion ($\text{AUROC} < 0.50$), or full recovery ($\text{ASR}=0.0\%$).}
+\label{tab:main_results}
+\begin{tabularx}{\textwidth}{l l l c c c c c}
+\toprule
+\textbf{Set.} & \textbf{Model} & \textbf{Condition} & \textbf{AUROC} & \textbf{TPR @ $\tau_{\text{clean}}$} & \textbf{ECE (Raw$\to$T)} & \textbf{ASR} & \textbf{Fert.} \\
+\midrule
+\multirow{18}{*}{\rotatebox[origin=c]{90}{In-Domain}}
+ & \multirow{7}{*}{\texttt{PhoBERT}}
+   & \texttt{clean} & $.9985 \pm .0003$ & $.9927 \pm .0041$ & $.025 \to .025$ & --- & 0.89 \\
+ & & \texttt{diacritic\_0.3} & $.9813 \pm .0173$ & $\mathbf{.0000} \pm .0000$ & $.474 \to .462$ & $\mathbf{1.000}$ & 1.10 \\
+ & & \texttt{diacritic\_1.0} & $.9175 \pm .0122$ & $\mathbf{.0000} \pm .0000$ & $.488 \to .473$ & $\mathbf{1.000}$ & 1.43 \\
+ & & \texttt{tone\_1.0} & $.8999 \pm .0108$ & $\mathbf{.0000} \pm .0000$ & $.490 \to .474$ & $\mathbf{1.000}$ & 1.75 \\
+ & & \texttt{teencode\_0.3} & $.9975 \pm .0009$ & $.9073 \pm .0702$ & $.013 \to .013$ & $.086$ & 0.91 \\
+ & & \texttt{unicode\_nfd} & $\mathbf{.9985} \pm .0003$ & $\mathbf{.9927} \pm .0041$ & $.025 \to .025$ & $\mathbf{.000}$ & 0.55 \\
+ & & \texttt{nfd + M1} & $.9985 \pm .0003$ & $.9927 \pm .0041$ & $.025 \to .025$ & $\mathbf{.000}$ & 0.90 \\
+\cmidrule{2-8}
+ & \multirow{5}{*}{\texttt{XLM-R}}
+   & \texttt{clean} & $.9987 \pm .0011$ & $.9920 \pm .0043$ & $.012 \to .014$ & --- & 1.18 \\
+ & & \texttt{diacritic\_1.0} & $.6695 \pm .0295$ & $\mathbf{.0000} \pm .0000$ & $.500 \to .490$ & $\mathbf{1.000}$ & 1.47 \\
+ & & \texttt{tone\_1.0} & $.7006 \pm .1142$ & $\mathbf{.0000} \pm .0000$ & $.500 \to .490$ & $\mathbf{1.000}$ & 2.17 \\
+ & & \texttt{unicode\_nfd} & $.8515 \pm .1300$ & $\mathbf{.0000} \pm .0000$ & $.499 \to .489$ & $\mathbf{1.000}$ & 0.90 \\
+ & & \texttt{nfd + M1} & $\mathbf{.9987} \pm .0010$ & $\mathbf{.9920} \pm .0043$ & $.012 \to .014$ & $\mathbf{.000}$ & 1.18 \\
+\cmidrule{2-8}
+ & \multirow{6}{*}{\texttt{mDeBERTa}}
+   & \texttt{clean} & $.9990 \pm .0006$ & $.9907 \pm .0057$ & $.012 \to .015$ & --- & 2.18 \\
+ & & \texttt{diacritic\_1.0} & $.9873 \pm .0056$ & $\mathbf{.0000} \pm .0000$ & $.483 \to .464$ & $\mathbf{1.000}$ & 1.49 \\
+ & & \texttt{tone\_1.0} & $.7069 \pm .1319$ & $\mathbf{.0000} \pm .0000$ & $.499 \to .487$ & $\mathbf{1.000}$ & 2.53 \\
+ & & \texttt{teencode\_0.3} & $.9945 \pm .0037$ & $.7027 \pm .1870$ & $.067 \to .059$ & $.291$ & 2.18 \\
+ & & \texttt{unicode\_nfd} & $.9651 \pm .0242$ & $\mathbf{.0007} \pm .0009$ & $.498 \to .486$ & $\mathbf{.999}$ & 1.31 \\
+ & & \texttt{nfd + M1} & $\mathbf{.9990} \pm .0006$ & $\mathbf{.9920} \pm .0049$ & $.012 \to .015$ & $\mathbf{.000}$ & 2.18 \\
+\midrule
+\multirow{18}{*}{\rotatebox[origin=c]{90}{Cross-Generator}}
+ & \multirow{6}{*}{\texttt{PhoBERT}}
+   & \texttt{clean} & $.9984 \pm .0005$ & $.9927 \pm .0009$ & $.024 \to .024$ & --- & 0.87 \\
+ & & \texttt{diacritic\_1.0} & $.8766 \pm .0534$ & $\mathbf{.0000} \pm .0000$ & $.497 \to .482$ & $\mathbf{1.000}$ & 1.42 \\
+ & & \texttt{tone\_1.0} & $.8755 \pm .0105$ & $\mathbf{.0000} \pm .0000$ & $.496 \to .480$ & $\mathbf{1.000}$ & 1.74 \\
+ & & \texttt{teencode\_0.3} & $.9982 \pm .0003$ & $.8853 \pm .1100$ & $.014 \to .011$ & $.108$ & 0.89 \\
+ & & \texttt{unicode\_nfd} & $\mathbf{.9984} \pm .0005$ & $\mathbf{.9927} \pm .0009$ & $.024 \to .024$ & $\mathbf{.000}$ & 0.53 \\
+ & & \texttt{nfd + M1} & $.9984 \pm .0005$ & $.9927 \pm .0009$ & $.024 \to .024$ & $\mathbf{.000}$ & 0.87 \\
+\cmidrule{2-8}
+ & \multirow{6}{*}{\texttt{XLM-R}}
+   & \texttt{clean} & $.9962 \pm .0022$ & $.9220 \pm .0553$ & $.028 \to .026$ & --- & 1.17 \\
+ & & \texttt{diacritic\_1.0} & $.5175 \pm .1453$ & $\mathbf{.0000} \pm .0000$ & $.500 \to .486$ & $\mathbf{1.000}$ & 1.47 \\
+ & & \texttt{tone\_0.3} & $\mathbf{.3391} \pm .0998$ & $\mathbf{.0000} \pm .0000$ & $.498 \to .483$ & $\mathbf{1.000}$ & 1.47 \\
+ & & \texttt{teencode\_0.3} & $.9899 \pm .0104$ & $.6187 \pm .2371$ & $.021 \to .025$ & $.342$ & 1.18 \\
+ & & \texttt{unicode\_nfd} & $.5248 \pm .1325$ & $\mathbf{.0000} \pm .0000$ & $.496 \to .481$ & $\mathbf{1.000}$ & 0.89 \\
+ & & \texttt{nfd + M1} & $\mathbf{.9962} \pm .0022$ & $\mathbf{.9220} \pm .0553$ & $.028 \to .026$ & $\mathbf{.000}$ & 1.17 \\
+\cmidrule{2-8}
+ & \multirow{6}{*}{\texttt{mDeBERTa}}
+   & \texttt{clean} & $.9975 \pm .0007$ & $.9767 \pm .0176$ & $.016 \to .019$ & --- & 2.19 \\
+ & & \texttt{diacritic\_1.0} & $.7743 \pm .1295$ & $\mathbf{.0000} \pm .0000$ & $.498 \to .477$ & $\mathbf{1.000}$ & 1.49 \\
+ & & \texttt{tone\_1.0} & $\mathbf{.4151} \pm .0739$ & $\mathbf{.0000} \pm .0000$ & $.499 \to .484$ & $\mathbf{1.000}$ & 2.52 \\
+ & & \texttt{teencode\_0.3} & $.9952 \pm .0028$ & $.7233 \pm .1827$ & $.035 \to .032$ & $.263$ & 2.18 \\
+ & & \texttt{unicode\_nfd} & $.7677 \pm .0959$ & $\mathbf{.0000} \pm .0000$ & $.498 \to .483$ & $\mathbf{1.000}$ & 1.30 \\
+ & & \texttt{nfd + M1} & $\mathbf{.9975} \pm .0007$ & $\mathbf{.9767} \pm .0176$ & $.017 \to .020$ & $\mathbf{.000}$ & 2.19 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Clean Ceiling Illusion vs.\ Operational Collapse (RQ1)}
+Table~\ref{tab:main_results} and Fig.~\ref{fig:fig1} expose a dramatic divergence between threshold-free ranking (AUROC) and fixed-threshold operation. On clean data, all encoders achieve near-ceiling detection ($\text{AUROC} = 0.9962\text{--}0.9990$, $\text{TPR} = 92.2\%\text{--}99.3\%$). Yet perturbing just 30\% of diacritics or tones collapses \emph{every} model to $\text{TPR} \approx 0\%$ ($\text{ASR} = 97.8\text{--}100\%$, $\text{ECE} \approx 0.49$). Notably, \texttt{mDeBERTa-v3} In-Domain preserves $\text{AUROC} = 0.9873 \pm 0.0056$ under full diacritic removal while realized TPR hits $0.0000$. This confirms an \textbf{orthographic shortcut}: surface deviations from clean LLM orthography push scores systematically toward Human, invalidating clean-calibrated thresholds. By contrast, \texttt{teencode} (\texttt{O5}) degrades gradually: at $p=0.3$, \texttt{PhoBERT-v2} sustains $90.7\%$ (In-Domain) and $88.5\%$ (Cross-Gen) TPR, outperforming \texttt{XLM-R} ($79.5\%$ / $61.9\%$) and \texttt{mDeBERTa-v3} ($70.3\%$ / $72.3\%$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_auroc_vs_tpr_collapse.pdf}
+\caption{Clean Ceiling Illusion vs.\ Operational Collapse under Cross-Generator shifts (Mean $\pm$ Std, 3 seeds). AUROC (a) masks complete TPR collapse at the frozen 1\% FPR threshold (b), while M1 canonicalization restores NFD performance completely.}
+\label{fig:fig1}
+\end{figure}
+
+\subsection{Cross-Generator Generalization and Prediction Inversion (RQ2)}
+On clean unseen generators (\texttt{Gemini + DeepSeek}), pooled \textbf{McNemar's tests} ($N=3,000$ paired predictions, Table~\ref{tab:mcnemar}) establish a statistically significant hierarchy: \texttt{PhoBERT-v2} outperforms both \texttt{XLM-R-base} ($\chi^2 = 63.64, p < 10^{-6}$) and \texttt{mDeBERTa-v3} ($\chi^2 = 4.34, p = 0.037$), while \texttt{mDeBERTa-v3} outperforms \texttt{XLM-R-base} ($\chi^2 = 35.60, p < 10^{-6}$). Under compounded Cross-Generator + orthographic shifts, SentencePiece models suffer \textbf{prediction inversion} ($\text{AUROC} < 0.50$): \texttt{XLM-R-base} drops to $\mathbf{0.3391 \pm 0.0998}$ (\texttt{tone\_0.3}) and \texttt{mDeBERTa-v3} drops to $\mathbf{0.4151 \pm 0.0739}$ (\texttt{tone\_1.0}), whereas \texttt{PhoBERT-v2} maintains $\text{AUROC} \ge 0.8755$ across all shifts.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Paired McNemar's tests on clean predictions at $\tau_{\text{clean}}$ (pooled across 3 seeds, $N=3,000$).}
+\label{tab:mcnemar}
+\begin{tabularx}{\textwidth}{l l l r r r c}
+\toprule
+\textbf{Setting} & \textbf{Model A} & \textbf{Model B} & \textbf{A\checkmark B$\times$} & \textbf{A$\times$ B\checkmark} & $\chi^2$ & \textbf{$p$-value} \\
+\midrule
+In-Domain & \texttt{PhoBERT-v2} & \texttt{XLM-R-base} & 6 & 24 & 9.6333 & $0.0019^*$ \\
+In-Domain & \texttt{PhoBERT-v2} & \texttt{mDeBERTa-v3} & 14 & 27 & 3.5122 & $0.0609$ \\
+In-Domain & \texttt{XLM-R-base} & \texttt{mDeBERTa-v3} & 17 & 12 & 0.5517 & $0.4576$ \\
+\midrule
+Cross-Gen & \texttt{PhoBERT-v2} & \texttt{XLM-R-base} & 113 & 20 & 63.6391 & $<10^{-6*}$ \\
+Cross-Gen & \texttt{PhoBERT-v2} & \texttt{mDeBERTa-v3} & 38 & 21 & 4.3390 & $0.0372^*$ \\
+Cross-Gen & \texttt{XLM-R-base} & \texttt{mDeBERTa-v3} & 41 & 117 & 35.6013 & $<10^{-6*}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tokenizer Fertility and Counterintuitive Unicode NFD Asymmetry (RQ3)}
+Fig.~\ref{fig:fig2} links subword fragmentation directly to robustness collapse. On clean text, \texttt{PhoBERT-v2} achieves a compact fertility of $0.87\text{--}0.89$ tokens/syllable versus $1.17$ (\texttt{XLM-R}) and $2.18$ (\texttt{mDeBERTa-v3}). Under tone and spacing noise, fertility surges to $2.16$ (\texttt{XLM-R}) and $2.99$ (\texttt{mDeBERTa-v3}), fragmenting familiar tokens and increasing truncation beyond 256 tokens.
+
+Most unexpectedly, we uncover a \textbf{counterintuitive Unicode NFD asymmetry}: \texttt{PhoBERT-v2} is \textbf{100\% immune to \texttt{unicode\_nfd}} ($\text{ASR} = 0.0000 \pm 0.0000$ across all 6 runs) because \texttt{pyvi.ViTokenizer} performs internal Unicode normalization before segmentation. Conversely, both multilingual SentencePiece models (\texttt{XLM-R}, \texttt{mDeBERTa-v3}) collapse to \textbf{99.9\%--100\% ASR} on visually identical NFD text, with Cross-Gen AUROC dropping to $0.5248$ and $0.7677$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig2_tokenizer_fertility_collapse.pdf}
+\caption{Tokenizer-Induced Collapse (RQ3): (a) Tokenization fertility expands sharply under Vietnamese orthographic noise; (b) Corresponding Cross-Generator AUROC drops and inverts in SentencePiece models while \texttt{PhoBERT-v2} remains stable.}
+\label{fig:fig2}
+\end{figure}
+
+\subsection{Mitigation M1/M2 and the Collaborative Blind Spot (RQ4)}
+\textbf{Mitigation M1 vs.\ M2.} Pre-inference canonicalization (\textbf{M1}) restores \textbf{100\% of clean performance} on \texttt{unicode\_nfd} for both \texttt{XLM-R} and \texttt{mDeBERTa-v3} ($\text{ASR}: 100\% \to 0.0\%$) and improves \texttt{PhoBERT-v2} AUROC on \texttt{spacing\_noise} ($0.894 \to 0.959$ Cross-Gen). Conversely, clean-fitted \textbf{Temperature Scaling (M2)} reduces ECE by only $0.01\text{--}0.02$ under shift ($0.498 \to 0.482$), demonstrating that scalar rescaling cannot correct systematic covariate logit drift.
+
+\noindent\textbf{Human--LLM Collaborative Blind Spot.} Evaluating all 18 checkpoints on $1,000$ collaborative documents (Table~\ref{tab:collab} and Fig.~\ref{fig:fig3}) shows that only \textbf{3.1\%--8.0\%} are flagged as AI at $\tau_{\text{clean}}$---\textbf{92\%--97\% evade binary detection completely}, with the lowest recall on unseen \texttt{DeepSeek}-assisted texts ($2.3\%\text{--}5.0\%$).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{AI-flagged rate (\%) on $1,000$ Human--LLM collaborative documents at $\tau_{\text{clean}}$ (Mean $\pm$ Std, 3 seeds).}
+\label{tab:collab}
+\begin{tabularx}{\textwidth}{l l c c c c c}
+\toprule
+\textbf{Setting} & \textbf{Model} & \textbf{Overall} & \textbf{GPT} & \textbf{Llama} & \textbf{Gemini} & \textbf{DeepSeek} \\
+\midrule
+In-Domain & \texttt{PhoBERT-v2} & $7.4 \pm 2.5$ & $5.5 \pm 1.4$ & $10.4 \pm 2.5$ & $7.0 \pm 4.0$ & $5.8 \pm 1.9$ \\
+In-Domain & \texttt{XLM-R-base} & $7.7 \pm 2.7$ & $5.5 \pm 1.6$ & $10.9 \pm 3.8$ & $6.5 \pm 2.0$ & $7.2 \pm 3.2$ \\
+In-Domain & \texttt{mDeBERTa-v3} & $8.0 \pm 2.9$ & $4.5 \pm 1.3$ & $10.4 \pm 3.3$ & $8.8 \pm 4.0$ & $7.8 \pm 2.8$ \\
+\midrule
+Cross-Gen & \texttt{PhoBERT-v2} & $5.3 \pm 1.4$ & $4.8 \pm 1.1$ & $8.4 \pm 1.7$ & $4.4 \pm 2.1$ & $2.7 \pm 0.8$ \\
+Cross-Gen & \texttt{XLM-R-base} & $3.1 \pm 0.6$ & $2.2 \pm 0.5$ & $4.7 \pm 1.0$ & $2.5 \pm 0.8$ & $2.3 \pm 0.8$ \\
+Cross-Gen & \texttt{mDeBERTa-v3} & $7.1 \pm 3.1$ & $5.3 \pm 2.8$ & $10.8 \pm 4.1$ & $6.1 \pm 3.6$ & $5.0 \pm 2.0$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig3_collaborative_detection.pdf}
+\caption{Human--LLM Collaborative Blind Spot across LLM families (Mean $\pm$ Std, 3 seeds): over 92\% of collaborative documents evade binary detectors calibrated at 1\% FPR.}
+\label{fig:fig3}
+\end{figure}
+
+% ==============================================================================
+\section{Discussion, Limitations, and Conclusion}
+
+\textbf{Practical Recommendations.}
+(1) Deploy mandatory pre-inference Unicode NFC and whitespace canonicalization (\texttt{M1}) before any Vietnamese tokenizer to eliminate invisible NFD evasion at zero cost;
+(2) Always audit realized TPR/FPR at frozen clean-calibrated thresholds alongside ECE rather than relying on AUROC alone;
+(3) Combine diacritic restoration with explicit three-way (Human / Collaborative / AI) training~\cite{faid2025} to close the $>92\%$ collaborative blind spot.
+
+\noindent\textbf{Limitations and Ethical Considerations.}
+Our empirical corpus derives from \texttt{FAIDSet-VI} (academic domain); extending the audit to essays (\texttt{ViDetect}), social media (\texttt{ViAIGS}), LLM-paraphrasing evasion, and zero-shot detectors (\texttt{VietBinoculars}, \texttt{Fast-DetectGPT}) is planned for Phase~2. All data are publicly licensed (MIT) with no personal identifiers, and our audit is strictly defensive---exposing brittle shortcuts so institutions avoid unreliable accusations.
+
+\noindent\textbf{Conclusion.}
+We introduced \textbf{VietRobust-AIGC}, demonstrating across 18 multi-seed checkpoints that near-perfect clean AUROC ($>0.99$) hides 100\% operational evasion under minor Vietnamese diacritic/tone noise, severe Unicode NFD failure and cross-generator prediction inversion in SentencePiece encoders, and a $>92\%$ blind spot on collaborative writing. Word-segmented \texttt{PhoBERT-v2} coupled with lightweight canonicalization (\texttt{M1}) offers substantially stronger stability, laying a rigorous foundation for trustworthy Vietnamese AIGC detection.
+
+% ==============================================================================
+\begin{thebibliography}{19}
+
+\bibitem{phobert2020}
+Nguyen, D.Q., Nguyen, A.T.: PhoBERT: Pre-trained language models for Vietnamese. In: Findings of EMNLP, pp. 1037--1042 (2020)
+
+\bibitem{detectgpt2023}
+Mitchell, E., Lee, Y., Khazatsky, A., Manning, C.D., Finn, C.: DetectGPT: Zero-shot machine-generated text detection using probability curvature. In: ICML (2023)
+
+\bibitem{radar2023}
+Hu, X., Chen, P.Y., Ho, T.Y.: RADAR: Robust AI-text detection via adversarial learning. In: NeurIPS (2023)
+
+\bibitem{dipper2023}
+Krishna, K., Song, Y., Karpinska, M., Wieting, J., Iyyer, M.: Paraphrasing evades detectors of AI-generated text, but retrieval is an effective defense. In: NeurIPS (2023)
+
+\bibitem{multitude2023}
+Macko, D., et al.: MULTITuDE: Large-scale multilingual machine-generated text detection benchmark. In: EMNLP (2023)
+
+\bibitem{raid2024}
+Dugan, L., et al.: RAID: A shared benchmark for robust evaluation of machine-generated text detectors. In: ACL (2024)
+
+\bibitem{scrn2024}
+Huang, G., et al.: Are AI-generated text detectors robust to adversarial perturbations? (SCRN). In: ACL (2024)
+
+\bibitem{outfox2024}
+Koike, R., Kaneko, M., Okazaki, N.: OUTFOX: LLM-generated essay detection through in-context learning with adversarially generated examples. In: AAAI (2024)
+
+\bibitem{m4gt2024}
+Wang, Y., et al.: M4GT-Bench: Evaluation benchmark for black-box machine-generated text detection. In: ACL (2024)
+
+\bibitem{mage2024}
+Li, Y., et al.: MAGE: Machine-generated text detection in the wild. In: ACL (2024)
+
+\bibitem{binoculars2024}
+Hans, A., et al.: Spotting LLMs with Binoculars: Zero-shot detection of machine-generated text. In: ICML (2024)
+
+\bibitem{fastdetect2024}
+Bao, G., et al.: Fast-DetectGPT: Efficient zero-shot detection of machine-generated text via conditional probability curvature. In: ICLR (2024)
+
+\bibitem{ghostbuster2024}
+Verma, V., Fleisig, E., Tomlin, N., Klein, D.: Ghostbuster: Detecting text ghostwritten by large language models. In: NAACL (2024)
+
+\bibitem{detective2024}
+Guo, X., et al.: DeTeCtive: Detecting AI-generated text via multi-level contrastive learning. In: NeurIPS (2024)
+
+\bibitem{videtect2024}
+Tran, D.Q., et al.: Vietnamese AI generated text detection (ViDetect). arXiv:2405.03206 (2024)
+
+\bibitem{faid2025}
+Ta, N.M., et al.: FAID \& FAIDSet: Fine-grained AI-generated text detection. In: EACL (2025/2026)
+
+\bibitem{vietbinoculars2025}
+VietBinoculars: Zero-shot Vietnamese AI-generated text detection via observer--performer pairing. arXiv:2509.26189 (2025)
+
+\bibitem{stylobench2026}
+StyloBench \& StyloCheck: Evaluating and diagnosing AI-text detector robustness under personalization and feature inversion. In: ACL (2026)
+
+\bibitem{viaigs2026}
+Mai, H.K., Huynh, V.T., Nguyen, N.L.T.: ViAIGS: A benchmark dataset for detecting AI-generated Vietnamese text on social media. In: PACLIC 40 (2026)
+
+\end{thebibliography}
+
+\end{document}
